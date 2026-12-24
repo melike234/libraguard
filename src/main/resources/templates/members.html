@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Üyeler | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Üyeler</h1>
+            <p class="page-subtitle">Üye ekleyin ve aktif/pasif durumlarını yönetin</p>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card">
+        <h2>Yeni Üye Ekle</h2>
+        <form th:action="@{/members}" method="post" class="form-grid">
+            <div class="form-group">
+                <label for="fullName">Ad Soyad</label>
+                <input id="fullName" name="fullName" type="text" required placeholder="Örn: Elif Aydın">
+            </div>
+            <div class="form-group">
+                <label for="email">E-posta</label>
+                <input id="email" name="email" type="email" required placeholder="elif@ornek.com">
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Üye Ekle</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Üye Listesi</h2>
+        <form th:action="@{/members}" method="get" class="filter-bar">
+            <input name="query" type="text" th:value="${query}" placeholder="Ad veya e-posta ara...">
+            <select name="active">
+                <option value="">Tüm Durumlar</option>
+                <option value="true" th:selected="${selectedActive != null and selectedActive}">Aktif</option>
+                <option value="false" th:selected="${selectedActive != null and !selectedActive}">Pasif</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filtrele</button>
+            <a th:href="@{/members}" class="btn btn-secondary">Temizle</a>
+        </form>
+
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(members)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="member : ${members}">
+                    <td th:text="${member.id}">1</td>
+                    <td th:text="${member.fullName}">Ad Soyad</td>
+                    <td th:text="${member.email}">eposta</td>
+                    <td>
+                        <span th:if="${member.active}" class="badge badge-success">Aktif</span>
+                        <span th:if="${!member.active}" class="badge badge-danger">Pasif</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/members/{id}/status(id=${member.id})}" method="post" style="display:inline;">
+                            <input type="hidden" name="active" th:value="${!member.active}">
+                            <button type="submit"
+                                    th:class="${member.active} ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm'"
+                                    th:text="${member.active} ? 'Pasif Yap' : 'Aktif Yap'">Durum Değiştir</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(members)}" class="page-subtitle">Üye kaydı bulunamadı.</p>
+    </section>
+</main>
+</body>
+</html>

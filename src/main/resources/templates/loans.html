@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ödünç &amp; İade | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Ödünç &amp; İade</h1>
+            <p class="page-subtitle">14 gün ücretsiz, sonrasında günlük 5 TL ceza (üst sınır 150 TL) • Üye başına en fazla 3 aktif kitap</p>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card">
+        <h2>Kitap Ödünç Ver</h2>
+        <form th:action="@{/loans/borrow}" method="post" class="form-grid">
+            <div class="form-group">
+                <label for="bookId">Kitap</label>
+                <select id="bookId" name="bookId" required>
+                    <option value="">Kitap seçin...</option>
+                    <option th:each="book : ${books}"
+                            th:value="${book.id}"
+                            th:text="${book.title + ' (Müsait: ' + book.availableCopies + ')'}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="memberId">Üye</label>
+                <select id="memberId" name="memberId" required>
+                    <option value="">Üye seçin...</option>
+                    <option th:each="member : ${members}"
+                            th:value="${member.id}"
+                            th:text="${member.fullName + (member.active ? '' : ' [PASİF]')}"></option>
+                </select>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Ödünç Ver</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Ödünç Kayıtları</h2>
+        <form th:action="@{/loans}" method="get" class="filter-bar">
+            <select name="status">
+                <option value="">Tümü</option>
+                <option value="ACTIVE" th:selected="${selectedStatus != null and selectedStatus.name() == 'ACTIVE'}">Aktif</option>
+                <option value="RETURNED" th:selected="${selectedStatus != null and selectedStatus.name() == 'RETURNED'}">İade Edildi</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filtrele</button>
+            <a th:href="@{/loans}" class="btn btn-secondary">Temizle</a>
+        </form>
+
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(loans)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kitap</th>
+                    <th>Üye</th>
+                    <th>Alış</th>
+                    <th>Son Teslim</th>
+                    <th>İade</th>
+                    <th>Durum</th>
+                    <th>Ceza</th>
+                    <th>İşlem</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="loan : ${loans}">
+                    <td th:text="${loan.id}">1</td>
+                    <td th:text="${loan.bookTitle}">Kitap</td>
+                    <td th:text="${loan.memberName}">Üye</td>
+                    <td th:text="${loan.borrowDate}">2026-01-01</td>
+                    <td th:text="${loan.dueDate}">2026-01-15</td>
+                    <td th:text="${loan.returnDate != null ? loan.returnDate : '-'}">-</td>
+                    <td>
+                        <span th:if="${loan.status.name() == 'RETURNED'}" class="badge badge-neutral">İade Edildi</span>
+                        <span th:if="${loan.status.name() == 'ACTIVE' and loan.overdue}" class="badge badge-danger">Gecikmiş</span>
+                        <span th:if="${loan.status.name() == 'ACTIVE' and !loan.overdue}" class="badge badge-success">Aktif</span>
+                    </td>
+                    <td th:text="${loan.fineAmount + ' TL'}">0 TL</td>
+                    <td>
+                        <form th:if="${loan.status.name() == 'ACTIVE'}"
+                              th:action="@{/loans/{id}/return(id=${loan.id})}"
+                              method="post"
+                              style="display:inline;">
+                            <button type="submit" class="btn btn-primary btn-sm">İade Al</button>
+                        </form>
+                        <span th:if="${loan.status.name() == 'RETURNED'}" class="page-subtitle">Tamamlandı</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(loans)}" class="page-subtitle">Henüz ödünç kaydı bulunmuyor.</p>
+    </section>
+</main>
+</body>
+</html>

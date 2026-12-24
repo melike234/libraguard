@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ana Sayfa | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Ana Sayfa</h1>
+            <p class="page-subtitle">Kütüphane durum özeti ve hızlı işlemler</p>
+        </div>
+        <div class="quick-actions">
+            <a th:href="@{/books}" class="btn btn-secondary">Kitap Yönetimi</a>
+            <a th:href="@{/loans}" class="btn btn-primary">Ödünç / İade İşlemleri</a>
+        </div>
+    </div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Kitap Çeşidi</div>
+            <div class="stat-value" th:text="${bookCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Müsait / Toplam Kopya</div>
+            <div class="stat-value success" th:text="${availableCopies + ' / ' + totalCopies}">0 / 0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Aktif / Toplam Üye</div>
+            <div class="stat-value" th:text="${activeMembers + ' / ' + memberCount}">0 / 0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Aktif Ödünç</div>
+            <div class="stat-value" th:text="${activeLoans}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Gecikmiş Kitap</div>
+            <div class="stat-value" th:classappend="${overdueLoans > 0} ? 'danger'" th:text="${overdueLoans}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Toplam Ceza (TL)</div>
+            <div class="stat-value" th:text="${totalFines + ' TL'}">0 TL</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Son Ödünç İşlemleri</h2>
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(recentLoans)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Kitap</th>
+                    <th>Üye</th>
+                    <th>Alış Tarihi</th>
+                    <th>Son Teslim</th>
+                    <th>Durum</th>
+                    <th>Ceza</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="loan : ${recentLoans}">
+                    <td th:text="${loan.bookTitle}">Kitap</td>
+                    <td th:text="${loan.memberName}">Üye</td>
+                    <td th:text="${loan.borrowDate}">2026-01-01</td>
+                    <td th:text="${loan.dueDate}">2026-01-15</td>
+                    <td>
+                        <span th:if="${loan.status.name() == 'RETURNED'}" class="badge badge-neutral">İade Edildi</span>
+                        <span th:if="${loan.status.name() == 'ACTIVE' and loan.overdue}" class="badge badge-danger">Gecikmiş</span>
+                        <span th:if="${loan.status.name() == 'ACTIVE' and !loan.overdue}" class="badge badge-success">Aktif</span>
+                    </td>
+                    <td th:text="${loan.fineAmount + ' TL'}">0 TL</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(recentLoans)}" class="page-subtitle">Henüz ödünç işlemi bulunmuyor.</p>
+    </section>
+</main>
+</body>
+</html>

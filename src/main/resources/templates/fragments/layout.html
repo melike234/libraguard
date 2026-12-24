@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navbar(activePage, currentUser)" class="navbar">
+    <a class="brand" th:href="@{/dashboard}">Libra<span>Guard</span></a>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active'">Ana Sayfa</a>
+        <a th:href="@{/books}" th:classappend="${activePage == 'books'} ? 'active'">Kitaplar</a>
+        <a th:href="@{/members}" th:classappend="${activePage == 'members'} ? 'active'">Üyeler</a>
+        <a th:href="@{/loans}" th:classappend="${activePage == 'loans'} ? 'active'">Ödünç &amp; İade</a>
+        <a th:href="@{/swagger-ui.html}" target="_blank">API Docs</a>
+    </div>
+    <div class="nav-user">
+        <span th:text="${currentUser}">admin</span>
+        <a class="btn-logout" th:href="@{/logout}">Çıkış</a>
+    </div>
+</nav>
+</body>
+</html>

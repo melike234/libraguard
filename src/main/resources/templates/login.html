@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-body">
+<div class="login-card">
+    <h1>Libra<span>Guard</span></h1>
+    <p class="page-subtitle" style="margin-bottom: 22px;">Kütüphane Yönetim Sistemi</p>
+
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="form-group" style="margin-bottom: 14px;">
+            <label for="username">Kullanıcı Adı</label>
+            <input id="username" name="username" type="text" placeholder="admin" required autofocus>
+        </div>
+        <div class="form-group" style="margin-bottom: 18px;">
+            <label for="password">Şifre</label>
+            <input id="password" name="password" type="password" placeholder="••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Giriş Yap</button>
+    </form>
+
+    <div class="login-hint">
+        Demo giriş: <strong>admin</strong> / <strong>libraguard</strong>
+    </div>
+</div>
+</body>
+</html>
