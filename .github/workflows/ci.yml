@@ -135,3 +135,32 @@ jobs:
             ai-agent/reports/ai_test_report.md
             app.log
           if-no-files-found: ignore
+
+  deploy:
+    name: 5. Deploy (Docker & Health Smoke Test)
+    runs-on: ubuntu-latest
+    needs: ai-agent-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t libraguard:${{ github.sha }} -t libraguard:latest .
+
+      - name: Start container & verify /actuator/health
+        run: |
+          docker run -d --name libraguard-smoke -p 8080:8080 libraguard:latest
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/actuator/health | grep -q '"UP"'; then
+              echo "Deploy smoke test PASSED: /actuator/health -> UP"
+              docker rm -f libraguard-smoke
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Deploy smoke test FAILED!"
+          docker logs libraguard-smoke
+          docker rm -f libraguard-smoke
+          exit 1
