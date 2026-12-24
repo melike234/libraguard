@@ -80,3 +80,58 @@ jobs:
           name: e2e-screenshots
           path: target/e2e-screenshots/
           if-no-files-found: ignore
+
+  ai-agent-test:
+    name: 4. AI Agent Test
+    runs-on: ubuntu-latest
+    needs: e2e-tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install AI Agent dependencies
+        run: pip install -r ai-agent/requirements.txt
+
+      - name: Package & start application
+        run: |
+          mvn -B -DskipTests package
+          nohup java -jar target/*.jar > app.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/actuator/health > /dev/null; then
+              echo "Uygulama hazır!"
+              break
+            fi
+            sleep 2
+          done
+          curl -sf http://localhost:8080/actuator/health
+
+      - name: Run AI Test Agent
+        env:
+          APP_BASE_URL: http://localhost:8080
+          APP_LOG_PATH: app.log
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python ai-agent/ai_test_agent.py
+
+      - name: Upload AI Agent Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-agent-report
+          path: |
+            ai-agent/reports/ai_test_report.md
+            app.log
+          if-no-files-found: ignore
