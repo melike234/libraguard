@@ -46,6 +46,30 @@ public class LoanService {
                 .toList();
     }
 
+    public List<LoanResponse> listLoansByMemberId(Long memberId) {
+        LocalDate today = LocalDate.now();
+        return loanRepository.findByMemberIdWithDetails(memberId)
+                .stream()
+                .map(loan -> LoanResponse.from(loan, today))
+                .toList();
+    }
+
+    public List<LoanResponse> listLoansByMemberEmail(String email) {
+        LocalDate today = LocalDate.now();
+        return loanRepository.findByMemberEmailWithDetails(email)
+                .stream()
+                .map(loan -> LoanResponse.from(loan, today))
+                .toList();
+    }
+
+    public List<LoanResponse> listOverdueLoans() {
+        LocalDate today = LocalDate.now();
+        return loanRepository.findOverdueActiveLoans(today)
+                .stream()
+                .map(loan -> LoanResponse.from(loan, today))
+                .toList();
+    }
+
     public LoanResponse getLoanById(Long id) {
         return LoanResponse.from(findEntityOrThrow(id), LocalDate.now());
     }

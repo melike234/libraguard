@@ -15,12 +15,14 @@
             <h1>Kitaplar</h1>
             <p class="page-subtitle">Kitap kataloğunu yönetin, arayın ve kategoriye göre filtreleyin</p>
         </div>
+        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
+           th:href="@{/books/new}" class="btn btn-primary">+ Yeni Kitap Sayfası</a>
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
-    <section class="card">
+    <section class="card" th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}">
         <h2>Yeni Kitap Ekle</h2>
         <form th:action="@{/books}" method="post" class="form-grid">
             <div class="form-group">
@@ -89,7 +91,11 @@
                               th:text="${book.availableCopies + ' / ' + book.totalCopies}">1 / 1</span>
                     </td>
                     <td>
-                        <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline;">
+                        <a th:href="@{/books/{id}(id=${book.id})}" class="btn btn-secondary btn-sm">Detay</a>
+                        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
+                           th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-secondary btn-sm">Düzenle</a>
+                        <form th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
+                              th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline;">
                             <button type="submit" class="btn btn-danger btn-sm">Sil</button>
                         </form>
                     </td>

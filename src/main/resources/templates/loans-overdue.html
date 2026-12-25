@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gecikmiş Kitaplar | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Gecikmiş Kitaplar</h1>
+            <p class="page-subtitle">Son teslim tarihi geçmiş ve henüz iade edilmemiş aktif ödünç kayıtları</p>
+        </div>
+        <a th:href="@{/loans}" class="btn btn-secondary">Tüm Ödünçler</a>
+    </div>
+
+    <section class="card">
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(loans)}">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Kitap</th><th>Üye</th><th>Alış</th><th>Son Teslim</th><th>İşlem</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="loan : ${loans}">
+                    <td th:text="${loan.id}">1</td>
+                    <td th:text="${loan.bookTitle}">Kitap</td>
+                    <td th:text="${loan.memberName}">Üye</td>
+                    <td th:text="${loan.borrowDate}">-</td>
+                    <td><span class="badge badge-danger" th:text="${loan.dueDate}">-</span></td>
+                    <td>
+                        <form th:action="@{/loans/{id}/return(id=${loan.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-primary btn-sm">İade Al</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(loans)}" class="page-subtitle">Gecikmiş aktif ödünç kaydı bulunmuyor.</p>
+    </section>
+</main>
+</body>
+</html>

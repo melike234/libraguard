@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kullanıcı &amp; Rol Yönetimi | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Kullanıcı &amp; Rol Yönetimi</h1>
+            <p class="page-subtitle">Yalnızca ADMIN yetkisindeki kullanıcıların görebildiği ekran</p>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Kullanıcı Adı</th><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Rol Değiştir</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.id}">1</td>
+                    <td th:text="${u.username}">admin</td>
+                    <td th:text="${u.fullName}">Ad</td>
+                    <td th:text="${u.email}">eposta</td>
+                    <td><span class="badge badge-neutral" th:text="${u.role}">ADMIN</span></td>
+                    <td>
+                        <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" style="display:flex; gap:8px;">
+                            <select name="role" style="min-width:130px;">
+                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Kaydet</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

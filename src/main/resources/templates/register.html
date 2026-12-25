@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-body">
+<div class="login-card">
+    <h1>Libra<span>Guard</span></h1>
+    <p class="page-subtitle" style="margin-bottom: 22px;">Yeni Üye Kaydı</p>
+
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/register}" method="post">
+        <div class="form-group" style="margin-bottom: 12px;">
+            <label for="username">Kullanıcı Adı</label>
+            <input id="username" name="username" type="text" minlength="3" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+            <label for="fullName">Ad Soyad</label>
+            <input id="fullName" name="fullName" type="text" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+            <label for="email">E-posta</label>
+            <input id="email" name="email" type="email" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 18px;">
+            <label for="password">Şifre (en az 6 karakter)</label>
+            <input id="password" name="password" type="password" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Kayıt Ol</button>
+    </form>
+
+    <div class="login-hint">
+        Zaten hesabınız var mı? <a th:href="@{/login}">Giriş Yap</a>
+    </div>
+</div>
+</body>
+</html>

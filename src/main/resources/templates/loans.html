@@ -15,6 +15,7 @@
             <h1>Ödünç &amp; İade</h1>
             <p class="page-subtitle">14 gün ücretsiz, sonrasında günlük 5 TL ceza (üst sınır 150 TL) • Üye başına en fazla 3 aktif kitap</p>
         </div>
+        <a th:href="@{/loans/overdue}" class="btn btn-danger">Gecikmiş Kitaplar</a>
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>

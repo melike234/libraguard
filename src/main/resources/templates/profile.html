@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profilim | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Profilim</h1>
+            <p class="page-subtitle">Hesap bilgileriniz ve şifre güncelleme</p>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card">
+        <h2>Hesap Bilgileri</h2>
+        <table>
+            <tbody>
+            <tr><th>Kullanıcı Adı</th><td th:text="${user.username}">admin</td></tr>
+            <tr><th>Ad Soyad</th><td th:text="${user.fullName}">Admin</td></tr>
+            <tr><th>E-posta</th><td th:text="${user.email}">admin@libraguard.local</td></tr>
+            <tr><th>Rol</th><td><span class="badge badge-neutral" th:text="${user.role}">ADMIN</span></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Şifre Değiştir</h2>
+        <form th:action="@{/profile/password}" method="post" class="form-grid">
+            <div class="form-group">
+                <label for="currentPassword">Mevcut Şifre</label>
+                <input id="currentPassword" name="currentPassword" type="password" required>
+            </div>
+            <div class="form-group">
+                <label for="newPassword">Yeni Şifre (en az 6 karakter)</label>
+                <input id="newPassword" name="newPassword" type="password" minlength="6" required>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Şifreyi Güncelle</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

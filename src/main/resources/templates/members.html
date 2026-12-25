@@ -71,6 +71,7 @@
                         <span th:if="${!member.active}" class="badge badge-danger">Pasif</span>
                     </td>
                     <td>
+                        <a th:href="@{/members/{id}(id=${member.id})}" class="btn btn-secondary btn-sm">Detay</a>
                         <form th:action="@{/members/{id}/status(id=${member.id})}" method="post" style="display:inline;">
                             <input type="hidden" name="active" th:value="${!member.active}">
                             <button type="submit"

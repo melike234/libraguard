@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitap Detay | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 th:text="${book.title}">Kitap Adı</h1>
+            <p class="page-subtitle" th:text="${book.author}">Yazar</p>
+        </div>
+        <div class="quick-actions">
+            <a th:href="@{/books}" class="btn btn-secondary">Listeye Dön</a>
+            <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
+               th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-primary">Düzenle</a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card">
+        <h2>Kitap Bilgileri</h2>
+        <table>
+            <tbody>
+            <tr><th>ID</th><td th:text="${book.id}">1</td></tr>
+            <tr><th>Başlık</th><td th:text="${book.title}">Başlık</td></tr>
+            <tr><th>Yazar</th><td th:text="${book.author}">Yazar</td></tr>
+            <tr><th>ISBN</th><td th:text="${book.isbn}">ISBN</td></tr>
+            <tr><th>Kategori</th><td><span class="badge badge-neutral" th:text="${book.category}">Kategori</span></td></tr>
+            <tr>
+                <th>Stok Durumu</th>
+                <td>
+                    <span th:class="${book.availableCopies > 0} ? 'badge badge-success' : 'badge badge-danger'"
+                          th:text="${book.availableCopies + ' müsait / ' + book.totalCopies + ' toplam'}">1 / 1</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

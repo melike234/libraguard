@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Üye Detay | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 th:text="${member.fullName}">Üye Adı</h1>
+            <p class="page-subtitle" th:text="${member.email}">eposta</p>
+        </div>
+        <a th:href="@{/members}" class="btn btn-secondary">Üyelere Dön</a>
+    </div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Durum</div>
+            <div class="stat-value" th:classappend="${member.active} ? 'success' : 'danger'"
+                 th:text="${member.active} ? 'Aktif' : 'Pasif'">Aktif</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Toplam İşlem</div>
+            <div class="stat-value" th:text="${#lists.size(loans)}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Toplam Ceza</div>
+            <div class="stat-value" th:classappend="${totalFine > 0} ? 'danger'" th:text="${totalFine + ' TL'}">0 TL</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Ödünç Geçmişi</h2>
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(loans)}">
+            <table>
+                <thead>
+                <tr><th>Kitap</th><th>Alış</th><th>Son Teslim</th><th>İade</th><th>Durum</th><th>Ceza</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="loan : ${loans}">
+                    <td th:text="${loan.bookTitle}">Kitap</td>
+                    <td th:text="${loan.borrowDate}">-</td>
+                    <td th:text="${loan.dueDate}">-</td>
+                    <td th:text="${loan.returnDate != null ? loan.returnDate : '-'}">-</td>
+                    <td>
+                        <span th:if="${loan.status.name() == 'RETURNED'}" class="badge badge-neutral">İade Edildi</span>
+                        <span th:if="${loan.status.name() == 'ACTIVE' and loan.overdue}" class="badge badge-danger">Gecikmiş</span>
+                        <span th:if="${loan.status.name() == 'ACTIVE' and !loan.overdue}" class="badge badge-success">Aktif</span>
+                    </td>
+                    <td th:text="${loan.fineAmount + ' TL'}">0 TL</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(loans)}" class="page-subtitle">Bu üyenin henüz ödünç kaydı yok.</p>
+    </section>
+</main>
+</body>
+</html>

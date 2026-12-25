@@ -6,12 +6,22 @@
     <div class="nav-links">
         <a th:href="@{/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active'">Ana Sayfa</a>
         <a th:href="@{/books}" th:classappend="${activePage == 'books'} ? 'active'">Kitaplar</a>
-        <a th:href="@{/members}" th:classappend="${activePage == 'members'} ? 'active'">Üyeler</a>
-        <a th:href="@{/loans}" th:classappend="${activePage == 'loans'} ? 'active'">Ödünç &amp; İade</a>
-        <a th:href="@{/swagger-ui.html}" target="_blank">API Docs</a>
+        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
+           th:href="@{/members}" th:classappend="${activePage == 'members'} ? 'active'">Üyeler</a>
+        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
+           th:href="@{/loans}" th:classappend="${activePage == 'loans'} ? 'active'">Ödünç</a>
+        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
+           th:href="@{/loans/overdue}" th:classappend="${activePage == 'overdue'} ? 'active'">Gecikmiş</a>
+        <a th:if="${currentRole == 'MEMBER'}"
+           th:href="@{/my-loans}" th:classappend="${activePage == 'my-loans'} ? 'active'">Ödünçlerim</a>
+        <a th:if="${currentRole == 'ADMIN'}"
+           th:href="@{/admin/users}" th:classappend="${activePage == 'admin-users'} ? 'active'">Kullanıcılar</a>
+        <a th:if="${currentRole == 'ADMIN'}"
+           th:href="@{/admin/reports}" th:classappend="${activePage == 'admin-reports'} ? 'active'">Raporlar</a>
+        <a th:href="@{/profile}" th:classappend="${activePage == 'profile'} ? 'active'">Profil</a>
     </div>
     <div class="nav-user">
-        <span th:text="${currentUser}">admin</span>
+        <span th:text="${currentUser + (currentRole != null and !currentRole.isEmpty() ? ' (' + currentRole + ')' : '')}">admin</span>
         <form th:action="@{/logout}" method="post" style="display:inline;">
             <button type="submit" class="btn-logout" style="background:none; cursor:pointer;">Çıkış</button>
         </form>

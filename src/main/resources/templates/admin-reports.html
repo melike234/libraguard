@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raporlar | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Yönetim Raporları</h1>
+            <p class="page-subtitle">Kategori dağılımı, stok durumu, gecikmeler ve toplam ceza özeti</p>
+        </div>
+    </div>
+
+    <section class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Kitap Çeşidi</div><div class="stat-value" th:text="${totalBooks}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Toplam Kopya</div><div class="stat-value" th:text="${totalCopies}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Ödünçte Kopya</div><div class="stat-value" th:text="${borrowedCopies}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Toplam Ödünç İşlemi</div><div class="stat-value" th:text="${totalLoans}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Gecikmiş Kitap</div><div class="stat-value danger" th:text="${overdueCount}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Toplam Ceza</div><div class="stat-value" th:text="${totalFines + ' TL'}">0 TL</div></div>
+    </section>
+
+    <section class="card">
+        <h2>Kategoriye Göre Kitap Dağılımı</h2>
+        <table th:if="${!#maps.isEmpty(categoryCounts)}">
+            <thead><tr><th>Kategori</th><th>Kitap Sayısı</th></tr></thead>
+            <tbody>
+            <tr th:each="entry : ${categoryCounts}">
+                <td th:text="${entry.key}">Kategori</td>
+                <td th:text="${entry.value}">0</td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#maps.isEmpty(categoryCounts)}" class="page-subtitle">Henüz kategori verisi bulunmuyor.</p>
+    </section>
+</main>
+</body>
+</html>
