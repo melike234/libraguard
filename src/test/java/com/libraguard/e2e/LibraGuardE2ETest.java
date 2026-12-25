@@ -1,9 +1,11 @@
 package com.libraguard.e2e;
 
+import com.libraguard.model.AppUser;
+import com.libraguard.model.Role;
+import com.libraguard.repository.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.extension.TestWatcher;
@@ -17,8 +19,10 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -34,6 +38,12 @@ class LibraGuardE2ETest {
 
     @LocalServerPort
     private int port;
+
+    @Autowired
+    private AppUserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private WebDriver driver;
     private WebDriverWait wait;
@@ -63,6 +73,13 @@ class LibraGuardE2ETest {
 
     @BeforeEach
     void setUp() {
+        if (!userRepository.existsByUsernameIgnoreCase("admin")) {
+            String hash = passwordEncoder.encode("libraguard");
+            userRepository.save(new AppUser("admin", "Admin", "admin@e2e.local", hash, Role.ADMIN));
+            userRepository.save(new AppUser("librarian", "Librarian", "lib@e2e.local", hash, Role.LIBRARIAN));
+            userRepository.save(new AppUser("member", "Member", "mem@e2e.local", hash, Role.MEMBER));
+        }
+
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1440,900");
         driver = new ChromeDriver(options);
@@ -76,10 +93,10 @@ class LibraGuardE2ETest {
         }
     }
 
-    private void loginAsAdmin() {
+    private void loginAs(String username, String password) {
         driver.get(baseUrl() + "/login");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username"))).sendKeys("admin");
-        driver.findElement(By.id("password")).sendKeys("libraguard");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username"))).sendKeys(username);
+        driver.findElement(By.id("password")).sendKeys(password);
         driver.findElement(By.cssSelector("button[type='submit']")).click();
         wait.until(ExpectedConditions.urlContains("/dashboard"));
     }
@@ -98,7 +115,7 @@ class LibraGuardE2ETest {
     }
 
     @Test
-    void loginRejectsInvalidCredentialsAndAcceptsValidLogin(TestInfo info) {
+    void loginRejectsInvalidCredentialsAndAcceptsValidAdminLogin() {
         driver.get(baseUrl() + "/login");
         driver.findElement(By.id("username")).sendKeys("wrong");
         driver.findElement(By.id("password")).sendKeys("wrong");
@@ -107,19 +124,84 @@ class LibraGuardE2ETest {
         WebElement errorAlert = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".alert-error")));
         assertThat(errorAlert.getText()).contains("hatalı");
 
-        loginAsAdmin();
+        loginAs("admin", "libraguard");
         assertThat(driver.getPageSource()).contains("Ana Sayfa");
     }
 
     @Test
-    void userCanAddBookMemberBorrowAndReturnThroughBrowser() {
-        loginAsAdmin();
+    void userCanRegisterAndSignInAsMember() {
+        String uniq = String.valueOf(System.currentTimeMillis()).substring(7);
+        driver.get(baseUrl() + "/register");
+        driver.findElement(By.id("username")).sendKeys("e2ereg" + uniq);
+        driver.findElement(By.id("fullName")).sendKeys("Kayitli E2E");
+        driver.findElement(By.id("email")).sendKeys("e2ereg" + uniq + "@test.local");
+        driver.findElement(By.id("password")).sendKeys("secret123");
+        driver.findElement(By.cssSelector("button[type='submit']")).click();
 
-        // 1. Kitap ekle
+        wait.until(ExpectedConditions.urlContains("/login"));
+        loginAs("e2ereg" + uniq, "secret123");
+        assertThat(driver.getPageSource()).contains("MEMBER");
+    }
+
+    @Test
+    void memberRoleCanViewBooksAndMyLoansButGets403OnAdminAndMembers() {
+        loginAs("member", "libraguard");
+
         driver.get(baseUrl() + "/books");
-        driver.findElement(By.id("title")).sendKeys("Selenium E2E Kitabi");
+        assertThat(driver.getPageSource()).contains("Kitaplar");
+
+        driver.get(baseUrl() + "/my-loans");
+        assertThat(driver.getPageSource()).contains("Ödünçlerim");
+
+        driver.get(baseUrl() + "/members");
+        assertThat(driver.getPageSource()).contains("403");
+
+        driver.get(baseUrl() + "/admin/users");
+        assertThat(driver.getPageSource()).contains("403");
+    }
+
+    @Test
+    void librarianCanOpenOperationsButGets403OnAdminPages() {
+        loginAs("librarian", "libraguard");
+
+        driver.get(baseUrl() + "/books");
+        assertThat(driver.getPageSource()).contains("Yeni Kitap Ekle");
+
+        driver.get(baseUrl() + "/members");
+        assertThat(driver.getPageSource()).contains("Yeni Üye Ekle");
+
+        driver.get(baseUrl() + "/loans/overdue");
+        assertThat(driver.getPageSource()).contains("Gecikmiş Kitaplar");
+
+        driver.get(baseUrl() + "/admin/reports");
+        assertThat(driver.getPageSource()).contains("403");
+    }
+
+    @Test
+    void adminCanViewUsersAndReportsAndProfilePages() {
+        loginAs("admin", "libraguard");
+
+        driver.get(baseUrl() + "/admin/users");
+        assertThat(driver.getPageSource()).contains("Kullanıcı");
+
+        driver.get(baseUrl() + "/admin/reports");
+        assertThat(driver.getPageSource()).contains("Yönetim Raporları");
+
+        driver.get(baseUrl() + "/profile");
+        assertThat(driver.getPageSource()).contains("Şifre Değiştir");
+    }
+
+    @Test
+    void userCanAddBookMemberBorrowAndReturnThroughBrowser() {
+        String uniq = String.valueOf(System.currentTimeMillis()).substring(7);
+        String isbn = ("978888" + uniq + "1").substring(0, 13);
+        loginAs("admin", "libraguard");
+
+        // 1. Kitap ekle ve detayina git
+        driver.get(baseUrl() + "/books");
+        driver.findElement(By.id("title")).sendKeys("Selenium E2E Kitabi " + uniq);
         driver.findElement(By.id("author")).sendKeys("Test Yazar");
-        driver.findElement(By.id("isbn")).sendKeys("9789998887776");
+        driver.findElement(By.id("isbn")).sendKeys(isbn);
         driver.findElement(By.id("category")).sendKeys("Test");
         WebElement copies = driver.findElement(By.id("totalCopies"));
         copies.clear();
@@ -127,28 +209,28 @@ class LibraGuardE2ETest {
         driver.findElement(By.cssSelector("form[action$='/books'] button[type='submit']")).click();
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".alert-success")));
-        assertThat(driver.getPageSource()).contains("Selenium E2E Kitabi");
+        assertThat(driver.getPageSource()).contains("Selenium E2E Kitabi " + uniq);
 
         // 2. Uye ekle
         driver.get(baseUrl() + "/members");
-        driver.findElement(By.id("fullName")).sendKeys("E2E Kullanici");
-        driver.findElement(By.id("email")).sendKeys("e2e.user@libraguard.test");
+        driver.findElement(By.id("fullName")).sendKeys("E2E Kullanici " + uniq);
+        driver.findElement(By.id("email")).sendKeys("e2e." + uniq + "@libraguard.test");
         driver.findElement(By.cssSelector("form[action$='/members'] button[type='submit']")).click();
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".alert-success")));
-        assertThat(driver.getPageSource()).contains("E2E Kullanici");
+        assertThat(driver.getPageSource()).contains("E2E Kullanici " + uniq);
 
         // 3. Odunc ver
         driver.get(baseUrl() + "/loans");
         Select bookSelect = new Select(driver.findElement(By.id("bookId")));
         bookSelect.getOptions().stream()
-                .filter(opt -> opt.getText().contains("Selenium E2E Kitabi"))
+                .filter(opt -> opt.getText().contains("Selenium E2E Kitabi " + uniq))
                 .findFirst()
                 .orElseThrow()
                 .click();
         Select memberSelect = new Select(driver.findElement(By.id("memberId")));
         memberSelect.getOptions().stream()
-                .filter(opt -> opt.getText().contains("E2E Kullanici"))
+                .filter(opt -> opt.getText().contains("E2E Kullanici " + uniq))
                 .findFirst()
                 .orElseThrow()
                 .click();
@@ -161,5 +243,13 @@ class LibraGuardE2ETest {
         driver.findElement(By.cssSelector("form[action$='/return'] button[type='submit']")).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".alert-success")));
         assertThat(driver.getPageSource()).contains("İade Edildi");
+    }
+
+    @Test
+    void logoutRedirectsToLoginPage() {
+        loginAs("admin", "libraguard");
+        driver.findElement(By.cssSelector("form[action$='/logout'] button[type='submit']")).click();
+        wait.until(ExpectedConditions.urlContains("/login?logout"));
+        assertThat(driver.getPageSource()).contains("Çıkış yapıldı");
     }
 }
