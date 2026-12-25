@@ -4,6 +4,7 @@ pipeline {
     options {
         timestamps()
         disableConcurrentBuilds()
+        timeout(time: 10, unit: 'MINUTES')
     }
 
     environment {
@@ -162,7 +163,7 @@ pipeline {
                           } else {
                             Write-Host "Docker Desktop kapali; uretilen JAR ile /actuator/health smoke testi calistiriliyor..."
                             $jar = (Get-Item target\\libraguard-*.jar | Where-Object { $_.Name -notmatch 'original' } | Select-Object -First 1).FullName
-                            $proc = Start-Process -FilePath "java" -ArgumentList "-jar", "`"$jar`"", "--server.port=8089" -PassThru
+                            $proc = Start-Process -FilePath "java" -ArgumentList "-jar", "`"$jar`"", "--server.port=8089" -RedirectStandardOutput "smoke.log" -RedirectStandardError "smoke_err.log" -PassThru
                             try {
                               $ok = $false
                               for ($i=0; $i -lt 30; $i++) {
