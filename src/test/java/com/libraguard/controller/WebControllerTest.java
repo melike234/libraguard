@@ -4,14 +4,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -25,45 +26,51 @@ class WebControllerTest {
     void unauthenticatedRequestsRedirectToLogin() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrlPattern("**/login"));
 
         mockMvc.perform(get("/dashboard"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrlPattern("**/login"));
     }
 
     @Test
-    void invalidLoginRedirectsBackToLogin() throws Exception {
-        mockMvc.perform(post("/login")
-                        .param("username", "wrong")
-                        .param("password", "wrong"))
+    void invalidLoginRedirectsBackToLoginWithError() throws Exception {
+        mockMvc.perform(formLogin("/login").user("wrong").password("wrong"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/login?error"));
     }
 
     @Test
-    void authenticatedUserCanRenderAllFivePages() throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute(WebController.SESSION_USER_KEY, "admin");
-
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void authenticatedAdminCanRenderMainPages() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Libra")));
 
-        mockMvc.perform(get("/dashboard").session(session))
+        mockMvc.perform(get("/dashboard"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Ana Sayfa")));
 
-        mockMvc.perform(get("/books").session(session))
+        mockMvc.perform(get("/books"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Yeni Kitap Ekle")));
 
-        mockMvc.perform(get("/members").session(session))
+        mockMvc.perform(get("/members"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Yeni Üye Ekle")));
 
-        mockMvc.perform(get("/loans").session(session))
+        mockMvc.perform(get("/loans"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Kitap Ödünç Ver")));
+    }
+
+    @Test
+    @WithMockUser(username = "member", roles = "MEMBER")
+    void memberGetsForbiddenOnMembersAndLoansWebPages() throws Exception {
+        mockMvc.perform(get("/members"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/loans"))
+                .andExpect(status().isForbidden());
     }
 }

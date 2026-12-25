@@ -12,7 +12,9 @@
     </div>
     <div class="nav-user">
         <span th:text="${currentUser}">admin</span>
-        <a class="btn-logout" th:href="@{/logout}">Çıkış</a>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn-logout" style="background:none; cursor:pointer;">Çıkış</button>
+        </form>
     </div>
 </nav>
 </body>

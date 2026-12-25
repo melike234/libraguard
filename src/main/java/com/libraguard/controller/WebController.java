@@ -14,7 +14,8 @@ import com.libraguard.model.LoanStatus;
 import com.libraguard.service.BookService;
 import com.libraguard.service.LoanService;
 import com.libraguard.service.MemberService;
-import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,10 +32,6 @@ import java.util.TreeSet;
 @Controller
 public class WebController {
 
-    static final String SESSION_USER_KEY = "libraguardUser";
-    static final String DEMO_USER = "admin";
-    static final String DEMO_PASSWORD = "libraguard";
-
     private final BookService bookService;
     private final MemberService memberService;
     private final LoanService loanService;
@@ -46,44 +43,17 @@ public class WebController {
     }
 
     @GetMapping("/")
-    public String root(HttpSession session) {
-        return isLoggedIn(session) ? "redirect:/dashboard" : "redirect:/login";
+    public String root(Authentication auth) {
+        return auth != null && auth.isAuthenticated() ? "redirect:/dashboard" : "redirect:/login";
     }
 
     @GetMapping("/login")
-    public String loginPage(HttpSession session) {
-        if (isLoggedIn(session)) {
-            return "redirect:/dashboard";
-        }
+    public String loginPage() {
         return "login";
     }
 
-    @PostMapping("/login")
-    public String doLogin(
-            @RequestParam String username,
-            @RequestParam String password,
-            HttpSession session,
-            RedirectAttributes redirectAttributes
-    ) {
-        if (DEMO_USER.equals(username.trim()) && DEMO_PASSWORD.equals(password)) {
-            session.setAttribute(SESSION_USER_KEY, username.trim());
-            return "redirect:/dashboard";
-        }
-        redirectAttributes.addFlashAttribute("errorMessage", "Kullanıcı adı veya şifre hatalı.");
-        return "redirect:/login";
-    }
-
-    @GetMapping("/logout")
-    public String logout(HttpSession session) {
-        session.invalidate();
-        return "redirect:/login";
-    }
-
     @GetMapping("/dashboard")
-    public String dashboard(HttpSession session, Model model) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
+    public String dashboard(Authentication auth, Model model) {
         List<BookResponse> books = bookService.listBooks(null, null);
         List<MemberResponse> members = memberService.listMembers(null, null);
         List<LoanResponse> loans = loanService.listLoans(null);
@@ -95,8 +65,7 @@ public class WebController {
         long overdueLoans = loans.stream().filter(LoanResponse::overdue).count();
         long totalFines = loans.stream().mapToInt(LoanResponse::fineAmount).sum();
 
-        model.addAttribute("activePage", "dashboard");
-        model.addAttribute("currentUser", session.getAttribute(SESSION_USER_KEY));
+        populateUser(model, auth, "dashboard");
         model.addAttribute("bookCount", books.size());
         model.addAttribute("totalCopies", totalCopies);
         model.addAttribute("availableCopies", availableCopies);
@@ -113,20 +82,16 @@ public class WebController {
     public String booksPage(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String category,
-            HttpSession session,
+            Authentication auth,
             Model model
     ) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
         List<BookResponse> allBooks = bookService.listBooks(null, null);
         Set<String> categories = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         for (BookResponse b : allBooks) {
             categories.add(b.category());
         }
 
-        model.addAttribute("activePage", "books");
-        model.addAttribute("currentUser", session.getAttribute(SESSION_USER_KEY));
+        populateUser(model, auth, "books");
         model.addAttribute("books", bookService.listBooks(query, category));
         model.addAttribute("categories", categories);
         model.addAttribute("query", query == null ? "" : query);
@@ -141,12 +106,8 @@ public class WebController {
             @RequestParam String isbn,
             @RequestParam String category,
             @RequestParam Integer totalCopies,
-            HttpSession session,
             RedirectAttributes redirectAttributes
     ) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
         try {
             bookService.createBook(new BookRequest(title, author, isbn, category, totalCopies, totalCopies));
             redirectAttributes.addFlashAttribute("successMessage", "Kitap başarıyla eklendi.");
@@ -157,10 +118,7 @@ public class WebController {
     }
 
     @PostMapping("/books/{id}/delete")
-    public String deleteBook(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
+    public String deleteBook(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             bookService.deleteBook(id);
             redirectAttributes.addFlashAttribute("successMessage", "Kitap silindi.");
@@ -174,14 +132,10 @@ public class WebController {
     public String membersPage(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) Boolean active,
-            HttpSession session,
+            Authentication auth,
             Model model
     ) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
-        model.addAttribute("activePage", "members");
-        model.addAttribute("currentUser", session.getAttribute(SESSION_USER_KEY));
+        populateUser(model, auth, "members");
         model.addAttribute("members", memberService.listMembers(query, active));
         model.addAttribute("query", query == null ? "" : query);
         model.addAttribute("selectedActive", active);
@@ -192,12 +146,8 @@ public class WebController {
     public String addMember(
             @RequestParam String fullName,
             @RequestParam String email,
-            HttpSession session,
             RedirectAttributes redirectAttributes
     ) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
         try {
             memberService.createMember(new MemberRequest(fullName, email, true));
             redirectAttributes.addFlashAttribute("successMessage", "Üye başarıyla eklendi.");
@@ -211,12 +161,8 @@ public class WebController {
     public String toggleMemberStatus(
             @PathVariable Long id,
             @RequestParam boolean active,
-            HttpSession session,
             RedirectAttributes redirectAttributes
     ) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
         try {
             memberService.updateMemberStatus(id, active);
             redirectAttributes.addFlashAttribute(
@@ -232,14 +178,10 @@ public class WebController {
     @GetMapping("/loans")
     public String loansPage(
             @RequestParam(required = false) LoanStatus status,
-            HttpSession session,
+            Authentication auth,
             Model model
     ) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
-        model.addAttribute("activePage", "loans");
-        model.addAttribute("currentUser", session.getAttribute(SESSION_USER_KEY));
+        populateUser(model, auth, "loans");
         model.addAttribute("loans", loanService.listLoans(status));
         model.addAttribute("selectedStatus", status);
         model.addAttribute("books", bookService.listBooks(null, null));
@@ -251,12 +193,8 @@ public class WebController {
     public String borrowBook(
             @RequestParam Long bookId,
             @RequestParam Long memberId,
-            HttpSession session,
             RedirectAttributes redirectAttributes
     ) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
         try {
             LoanResponse loan = loanService.borrowBook(new BorrowRequest(bookId, memberId, LocalDate.now()));
             redirectAttributes.addFlashAttribute(
@@ -270,10 +208,7 @@ public class WebController {
     }
 
     @PostMapping("/loans/{id}/return")
-    public String returnBook(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
-        if (!isLoggedIn(session)) {
-            return "redirect:/login";
-        }
+    public String returnBook(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             LoanResponse loan = loanService.returnBook(id, new ReturnRequest(LocalDate.now()));
             if (loan.fineAmount() > 0) {
@@ -290,7 +225,17 @@ public class WebController {
         return "redirect:/loans";
     }
 
-    private boolean isLoggedIn(HttpSession session) {
-        return session.getAttribute(SESSION_USER_KEY) != null;
+    protected void populateUser(Model model, Authentication auth, String activePage) {
+        model.addAttribute("activePage", activePage);
+        model.addAttribute("currentUser", auth != null ? auth.getName() : "");
+        String role = "";
+        if (auth != null) {
+            role = auth.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .map(a -> a.replace("ROLE_", ""))
+                    .findFirst()
+                    .orElse("");
+        }
+        model.addAttribute("currentRole", role);
     }
 }
