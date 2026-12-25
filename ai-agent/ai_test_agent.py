@@ -125,11 +125,12 @@ def run_http_scenario(
     path: str,
     expected_status: int,
     payload: dict[str, Any] | None = None,
+    auth: tuple[str, str] | None = None,
 ) -> tuple[ScenarioResult, requests.Response | None]:
     url = f"{base_url}{path}"
     start = time.perf_counter()
     try:
-        resp = requests.request(method, url, json=payload, timeout=10)
+        resp = requests.request(method, url, json=payload, auth=auth, timeout=10)
         elapsed_ms = int((time.perf_counter() - start) * 1000)
         passed = resp.status_code == expected_status
         note = "Beklenen sonuç alındı."
@@ -172,6 +173,7 @@ def run_http_scenario(
 def execute_boundary_scenarios(base_url: str) -> list[ScenarioResult]:
     results: list[ScenarioResult] = []
     suffix = str(int(time.time()))[-6:]
+    admin_auth = ("admin", os.getenv("DEMO_PASSWORD", "libraguard"))
 
     # 1. Sağlık kontrolü
     res, _ = run_http_scenario(base_url, "Actuator health kontrolü", "GET", "/actuator/health", 200)
@@ -185,6 +187,7 @@ def execute_boundary_scenarios(base_url: str) -> list[ScenarioResult]:
         "/api/books",
         400,
         {"title": "Hatali ISBN", "author": "AI", "isbn": "12345", "category": "Test", "totalCopies": 1},
+        auth=admin_auth,
     )
     results.append(res)
 
@@ -196,6 +199,7 @@ def execute_boundary_scenarios(base_url: str) -> list[ScenarioResult]:
         "/api/books",
         400,
         {"title": "Sifir Kopya", "author": "AI", "isbn": f"978001{suffix}1"[:13], "category": "Test", "totalCopies": 0},
+        auth=admin_auth,
     )
     results.append(res)
 
@@ -210,20 +214,20 @@ def execute_boundary_scenarios(base_url: str) -> list[ScenarioResult]:
         "availableCopies": 1,
     }
     res, created_book_resp = run_http_scenario(
-        base_url, "Geçerli kitap oluşturma", "POST", "/api/books", 201, book_payload
+        base_url, "Geçerli kitap oluşturma", "POST", "/api/books", 201, book_payload, auth=admin_auth
     )
     results.append(res)
     book_id = created_book_resp.json().get("id") if created_book_resp is not None and created_book_resp.ok else None
 
     res, _ = run_http_scenario(
-        base_url, "Aynı ISBN tekrar ekleme (409 Conflict)", "POST", "/api/books", 409, book_payload
+        base_url, "Aynı ISBN tekrar ekleme (409 Conflict)", "POST", "/api/books", 409, book_payload, auth=admin_auth
     )
     results.append(res)
 
     # 5. Negatif: Olmayan kitap ve ödünç kaydı (404)
-    res, _ = run_http_scenario(base_url, "Olmayan kitap sorgusu (404)", "GET", "/api/books/999999", 404)
+    res, _ = run_http_scenario(base_url, "Olmayan kitap sorgusu (404)", "GET", "/api/books/999999", 404, auth=admin_auth)
     results.append(res)
-    res, _ = run_http_scenario(base_url, "Olmayan ödünç kaydı (404)", "GET", "/api/loans/999999", 404)
+    res, _ = run_http_scenario(base_url, "Olmayan ödünç kaydı (404)", "GET", "/api/loans/999999", 404, auth=admin_auth)
     results.append(res)
 
     # 6. Negatif: Geçersiz e-posta formatı (400)
@@ -234,13 +238,14 @@ def execute_boundary_scenarios(base_url: str) -> list[ScenarioResult]:
         "/api/members",
         400,
         {"fullName": "AI Uye", "email": "gecersiz-eposta", "active": True},
+        auth=admin_auth,
     )
     results.append(res)
 
     # 7. Pasif üye ödünç alamaz
     passive_payload = {"fullName": f"Pasif AI Uye {suffix}", "email": f"ai.passive.{suffix}@test.local", "active": False}
     res, passive_resp = run_http_scenario(
-        base_url, "Pasif üye oluşturma", "POST", "/api/members", 201, passive_payload
+        base_url, "Pasif üye oluşturma", "POST", "/api/members", 201, passive_payload, auth=admin_auth
     )
     results.append(res)
     passive_id = passive_resp.json().get("id") if passive_resp is not None and passive_resp.ok else None
@@ -253,15 +258,16 @@ def execute_boundary_scenarios(base_url: str) -> list[ScenarioResult]:
             "/api/loans/borrow",
             400,
             {"bookId": book_id, "memberId": passive_id},
+            auth=admin_auth,
         )
         results.append(res)
 
     # 8. Temizlik (oluşturulan test verilerini sil)
     if book_id:
-        res, _ = run_http_scenario(base_url, "AI test kitabını temizleme", "DELETE", f"/api/books/{book_id}", 204)
+        res, _ = run_http_scenario(base_url, "AI test kitabını temizleme", "DELETE", f"/api/books/{book_id}", 204, auth=admin_auth)
         results.append(res)
     if passive_id:
-        res, _ = run_http_scenario(base_url, "AI pasif üyeyi temizleme", "DELETE", f"/api/members/{passive_id}", 204)
+        res, _ = run_http_scenario(base_url, "AI pasif üyeyi temizleme", "DELETE", f"/api/members/{passive_id}", 204, auth=admin_auth)
         results.append(res)
 
     return results

@@ -118,21 +118,26 @@ jobs:
           done
           curl -sf http://localhost:8080/actuator/health
 
-      - name: Run AI Test Agent
+      - name: Run AI Test Agent Suite (Functional + Gap + Security + Performance)
         env:
           APP_BASE_URL: http://localhost:8080
           APP_LOG_PATH: app.log
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python ai-agent/ai_test_agent.py
+        run: |
+          python ai-agent/ai_gap_test_agent.py
+          python ai-agent/ai_test_agent.py
+          python ai-agent/ai_security_agent.py
+          python ai-agent/ai_performance_agent.py
 
-      - name: Upload AI Agent Report
+      - name: Upload AI Agent Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ai-agent-report
+          name: ai-agent-reports
           path: |
-            ai-agent/reports/ai_test_report.md
+            ai-agent/reports/
+            src/test/java/com/libraguard/ai/
             app.log
           if-no-files-found: ignore
 
