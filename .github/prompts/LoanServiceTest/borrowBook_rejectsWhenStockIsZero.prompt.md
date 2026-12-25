@@ -1,0 +1,66 @@
+---
+agent: agent
+description: "LoanServiceTest / borrowBook_rejectsWhenStockIsZero testini yaz"
+---
+
+# borrowBook_rejectsWhenStockIsZero
+
+## Rol
+Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
+
+## Görev
+`borrowBook_rejectsWhenStockIsZero` davranışını doğrula (borrow Book rejects When Stock Is Zero).
+
+- Konum: `LoanServiceTest`
+- Dosya: [LoanServiceTest.java](../../../src/test/java/com/libraguard/service/LoanServiceTest.java)
+- Metot: `void borrowBook_rejectsWhenStockIsZero()`
+
+## Bağlam
+Yazmaya başlamadan önce şu dosyaları oku:
+- [LoanService.java](../../../src/main/java/com/libraguard/service/LoanService.java)
+- [LibraryPolicy.java](../../../src/main/java/com/libraguard/service/LibraryPolicy.java)
+- [Loan.java](../../../src/main/java/com/libraguard/model/Loan.java)
+- [LoanStatus.java](../../../src/main/java/com/libraguard/model/LoanStatus.java)
+- [BorrowRequest.java](../../../src/main/java/com/libraguard/dto/BorrowRequest.java)
+- [ReturnRequest.java](../../../src/main/java/com/libraguard/dto/ReturnRequest.java)
+
+Test ortamı:
+- Java 17, JUnit 5, Mockito (`LoanRepository`, `BookRepository`, `BookService`, `MemberService` mock).
+
+## Senaryo
+
+### Given (ön koşul)
+- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+
+### When (eylem)
+- `borrowBook_rejectsWhenStockIsZero` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+
+### Then (beklenen sonuç)
+- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
+- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+
+## Kurallar
+- Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.
+- Metot adını aynen koru: `borrowBook_rejectsWhenStockIsZero`.
+- `src/main` altındaki kodu değiştirme. Uygulama beklenen sonucu vermiyorsa testi gevşetme, farkı raporla.
+- Bağımlı servis/repository'ler mock'lanır; `LoanService` ve `LibraryPolicy` gerçek çalışır.
+- Yeni bağımlılık ekleme.
+
+## Kaçınılacaklar
+- Yalnızca HTTP durum koduna bakıp yanıt gövdesi veya kalıcı yan etki kontrolünü atlama.
+- Başka testlerin verisine bağımlı kırılgan test yazma.
+
+## Çıktı
+1. Test metodunu (ve gerekiyorsa eksik import'ları) dosyaya ekle.
+2. Testi çalıştır:
+
+   ```bash
+   mvn test -Dtest='LoanServiceTest#borrowBook_rejectsWhenStockIsZero'
+   ```
+
+3. Sonucu tek cümleyle bildir. Test geçmezse beklenen ve gerçekleşen değeri yaz.
+
+## Kabul kriterleri
+- [ ] "Then" bölümündeki her madde için bir doğrulama var.
+- [ ] Test tek başına çalıştırıldığında geçiyor.
+- [ ] Yalnızca belirtilen test dosyası değişti.
