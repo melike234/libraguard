@@ -26,13 +26,15 @@ REPORT_PATH = Path(__file__).resolve().parent / "reports" / "gap_report.md"
 def call_llm(prompt: str) -> str | None:
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     if gemini_key:
-        try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={gemini_key}"
-            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=30)
-            if r.ok:
-                return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception as exc:
-            print(f"[GapAgent] Gemini hatası: {exc}", file=sys.stderr)
+        models = [os.getenv("GEMINI_MODEL", "gemini-2.5-flash"), "gemini-3.6-flash", "gemini-2.0-flash"]
+        for model in dict.fromkeys(models):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+                r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=30)
+                if r.ok:
+                    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            except Exception as exc:
+                print(f"[GapAgent] Gemini ({model}) hatası: {exc}", file=sys.stderr)
 
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key:
