@@ -23,7 +23,7 @@ jobs:
           cache: maven
 
       - name: Run Unit Tests & JaCoCo Report
-        run: mvn -B test jacoco:report -Dtest="*ServiceTest,*PolicyTest"
+        run: mvn -B test jacoco:report -Dtest="*ServiceTest,*PolicyTest,AiGeneratedGapTest"
 
       - name: Upload JaCoCo Report
         if: always()
@@ -104,6 +104,12 @@ jobs:
 
       - name: Install AI Agent dependencies
         run: pip install -r ai-agent/requirements.txt
+
+      - name: Download JaCoCo Report for Gap Analysis
+        uses: actions/download-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: target/site/jacoco/
 
       - name: Package & start application
         run: |
