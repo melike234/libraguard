@@ -157,28 +157,35 @@ pipeline {
                         powershell '''
                           $env:PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.18.8-hotspot\\bin;$env:PATH"
                           docker info *> $null
-                          if ($LASTEXITCODE -eq 0) {
+                          $dockerReady = ($LASTEXITCODE -eq 0)
+                          $global:LASTEXITCODE = 0
+                          if ($dockerReady) {
                             docker build -t libraguard:latest .
                             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
                           } else {
                             Write-Host "Docker Desktop kapali; uretilen JAR ile /actuator/health smoke testi calistiriliyor..."
                             $jar = (Get-Item target\\libraguard-*.jar | Where-Object { $_.Name -notmatch 'original' } | Select-Object -First 1).FullName
-                            $proc = Start-Process -FilePath "java" -ArgumentList "-jar", "`"$jar`"", "--server.port=8089" -RedirectStandardOutput "smoke.log" -RedirectStandardError "smoke_err.log" -PassThru
+                            $proc = Start-Process -FilePath "java" -ArgumentList "-jar", "`"$jar`"", "--server.port=8090" -RedirectStandardOutput "smoke.log" -RedirectStandardError "smoke_err.log" -PassThru
                             try {
                               $ok = $false
                               for ($i=0; $i -lt 30; $i++) {
                                 try {
-                                  $r = Invoke-WebRequest -UseBasicParsing "http://localhost:8089/actuator/health" -TimeoutSec 2
-                                  if ($r.Content -match '"UP"') { $ok = $true; break }
+                                  $resp = Invoke-RestMethod -Uri "http://localhost:8090/actuator/health" -TimeoutSec 2
+                                  if ($resp.status -eq "UP") { $ok = $true; break }
                                 } catch {}
                                 Start-Sleep -Seconds 2
                               }
-                              if (-not $ok) { exit 1 }
+                              if (-not $ok) {
+                                if (Test-Path "smoke.log") { Get-Content "smoke.log" -Tail 30 }
+                                if (Test-Path "smoke_err.log") { Get-Content "smoke_err.log" -Tail 30 }
+                                exit 1
+                              }
                               Write-Host "Deploy smoke test PASSED: /actuator/health -> UP"
                             } finally {
                               if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
                             }
                           }
+                          exit 0
                         '''
                     }
                 }
