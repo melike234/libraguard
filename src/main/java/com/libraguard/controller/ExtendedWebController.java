@@ -3,17 +3,24 @@ package com.libraguard.controller;
 import com.libraguard.dto.AuthRegisterRequest;
 import com.libraguard.dto.BookRequest;
 import com.libraguard.dto.BookResponse;
+import com.libraguard.dto.BorrowRequest;
 import com.libraguard.dto.LoanResponse;
 import com.libraguard.dto.MemberResponse;
 import com.libraguard.dto.UserResponse;
 import com.libraguard.exception.BusinessRuleException;
 import com.libraguard.exception.DuplicateResourceException;
 import com.libraguard.exception.ResourceNotFoundException;
+import com.libraguard.model.FeedbackStatus;
+import com.libraguard.model.FeedbackType;
+import com.libraguard.model.Member;
 import com.libraguard.model.Role;
+import com.libraguard.service.AdminAnalyticsService;
 import com.libraguard.service.AuthService;
 import com.libraguard.service.BookService;
+import com.libraguard.service.FeedbackService;
 import com.libraguard.service.LoanService;
 import com.libraguard.service.MemberService;
+import com.libraguard.service.ReservationService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
@@ -24,6 +31,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,17 +43,26 @@ public class ExtendedWebController {
     private final BookService bookService;
     private final MemberService memberService;
     private final LoanService loanService;
+    private final ReservationService reservationService;
+    private final FeedbackService feedbackService;
+    private final AdminAnalyticsService analyticsService;
 
     public ExtendedWebController(
             AuthService authService,
             BookService bookService,
             MemberService memberService,
-            LoanService loanService
+            LoanService loanService,
+            ReservationService reservationService,
+            FeedbackService feedbackService,
+            AdminAnalyticsService analyticsService
     ) {
         this.authService = authService;
         this.bookService = bookService;
         this.memberService = memberService;
         this.loanService = loanService;
+        this.reservationService = reservationService;
+        this.feedbackService = feedbackService;
+        this.analyticsService = analyticsService;
     }
 
     @GetMapping("/register")
@@ -140,8 +157,69 @@ public class ExtendedWebController {
 
         populateUser(model, auth, "my-loans");
         model.addAttribute("loans", loans);
+        model.addAttribute("reservations", reservationService.listByMemberEmail(user.email()));
         model.addAttribute("totalFine", totalFine);
         return "my-loans";
+    }
+
+    @PostMapping("/books/{id}/borrow")
+    public String selfBorrowBook(
+            @PathVariable Long id,
+            Authentication auth,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            UserResponse user = authService.getByUsername(auth.getName());
+            Member member = memberService.findOrCreateByEmail(user.fullName(), user.email());
+            LoanResponse loan = loanService.borrowBook(new BorrowRequest(id, member.getId(), LocalDate.now()));
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Kitap ödünç alındı! Son teslim tarihi: " + loan.dueDate()
+            );
+        } catch (BusinessRuleException | ResourceNotFoundException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/books";
+    }
+
+    @PostMapping("/books/{id}/reserve")
+    public String reserveBook(
+            @PathVariable Long id,
+            Authentication auth,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            UserResponse user = authService.getByUsername(auth.getName());
+            Member member = memberService.findOrCreateByEmail(user.fullName(), user.email());
+            reservationService.reserveBook(id, member.getId());
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Kitap rezervasyon sırasına eklendi! Ödünçlerim sayfasından takip edebilirsiniz."
+            );
+        } catch (BusinessRuleException | DuplicateResourceException | ResourceNotFoundException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/books";
+    }
+
+    @PostMapping("/reservations/{id}/cancel")
+    public String cancelReservation(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "/my-loans") String redirectTo,
+            Authentication auth,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            UserResponse user = authService.getByUsername(auth.getName());
+            boolean isStaff = auth.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_LIBRARIAN"));
+            reservationService.cancelReservation(id, user.email(), isStaff);
+            redirectAttributes.addFlashAttribute("successMessage", "Rezervasyon iptal edildi.");
+        } catch (BusinessRuleException | ResourceNotFoundException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        String safeTarget = ("/loans".equals(redirectTo) || "/my-loans".equals(redirectTo)) ? redirectTo : "/my-loans";
+        return "redirect:" + safeTarget;
     }
 
     @GetMapping("/profile")
@@ -196,10 +274,8 @@ public class ExtendedWebController {
         List<LoanResponse> loans = loanService.listLoans(null);
         List<LoanResponse> overdue = loanService.listOverdueLoans();
 
-        Map<String, Long> categoryCounts = new LinkedHashMap<>();
-        for (BookResponse b : books) {
-            categoryCounts.merge(b.category(), 1L, Long::sum);
-        }
+        Map<String, Long> categoryCounts = analyticsService.getCategoryDistribution();
+        Map<String, Long> topBooks = analyticsService.getTopDemandedBooks(8);
 
         int totalFines = loans.stream().mapToInt(LoanResponse::fineAmount).sum();
         int totalCopies = books.stream().mapToInt(BookResponse::totalCopies).sum();
@@ -207,6 +283,12 @@ public class ExtendedWebController {
 
         populateUser(model, auth, "admin-reports");
         model.addAttribute("categoryCounts", categoryCounts);
+        model.addAttribute("categoryLabels", List.copyOf(categoryCounts.keySet()));
+        model.addAttribute("categoryValues", List.copyOf(categoryCounts.values()));
+        model.addAttribute("topBookLabels", List.copyOf(topBooks.keySet()));
+        model.addAttribute("topBookValues", List.copyOf(topBooks.values()));
+        model.addAttribute("stockAlerts", analyticsService.getStockAlerts());
+        model.addAttribute("feedbackAnalytics", feedbackService.buildAnalytics());
         model.addAttribute("totalBooks", books.size());
         model.addAttribute("totalCopies", totalCopies);
         model.addAttribute("availableCopies", availableCopies);
@@ -215,6 +297,91 @@ public class ExtendedWebController {
         model.addAttribute("overdueCount", overdue.size());
         model.addAttribute("totalFines", totalFines);
         return "admin-reports";
+    }
+
+    @PostMapping("/admin/books/{id}/restock")
+    public String adminRestockBook(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "2") int addCopies,
+            @RequestParam(defaultValue = "/dashboard") String redirectTo,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            BookResponse updated = bookService.restockBook(id, addCopies);
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "'" + updated.title() + "' için +" + addCopies + " kopya eklendi (Yeni rafta: " + updated.availableCopies() + ")."
+            );
+        } catch (BusinessRuleException | ResourceNotFoundException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        String safeTarget = ("/admin/reports".equals(redirectTo) || "/dashboard".equals(redirectTo)) ? redirectTo : "/dashboard";
+        return "redirect:" + safeTarget;
+    }
+
+    @GetMapping("/feedback")
+    public String memberFeedbackPage(Authentication auth, Model model) {
+        populateUser(model, auth, "feedback");
+        UserResponse me = authService.getByUsername(auth.getName());
+        model.addAttribute("myFeedbacks", feedbackService.listByUserEmail(me.email()));
+        return "feedback";
+    }
+
+    @PostMapping("/feedback")
+    public String submitFeedback(
+            Authentication auth,
+            @RequestParam FeedbackType type,
+            @RequestParam String category,
+            @RequestParam String subject,
+            @RequestParam String message,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            UserResponse me = authService.getByUsername(auth.getName());
+            feedbackService.create(type, category, subject, message, me.fullName(), me.email());
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    type == FeedbackType.COMPLAINT
+                            ? "Şikayetiniz yöneticiye iletildi. İnceleme sonrası buradan yanıt görebilirsiniz."
+                            : "Öneriniz yöneticiye iletildi. Katkınız için teşekkürler!"
+            );
+        } catch (BusinessRuleException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/feedback";
+    }
+
+    @GetMapping("/admin/feedback")
+    public String adminFeedbackPage(
+            @RequestParam(defaultValue = "all") String tab,
+            Authentication auth,
+            Model model
+    ) {
+        populateUser(model, auth, "admin-feedback");
+        model.addAttribute("activeTab", tab);
+        model.addAttribute("complaints", feedbackService.listByType(FeedbackType.COMPLAINT));
+        model.addAttribute("suggestions", feedbackService.listByType(FeedbackType.SUGGESTION));
+        model.addAttribute("analytics", feedbackService.buildAnalytics());
+        model.addAttribute("statuses", FeedbackStatus.values());
+        return "admin-feedback";
+    }
+
+    @PostMapping("/admin/feedback/{id}/respond")
+    public String adminRespondFeedback(
+            @PathVariable Long id,
+            @RequestParam FeedbackStatus status,
+            @RequestParam(required = false) String adminReply,
+            @RequestParam(defaultValue = "all") String tab,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            feedbackService.respond(id, status, adminReply);
+            redirectAttributes.addFlashAttribute("successMessage", "Geri bildirim yanıtı ve durumu güncellendi.");
+        } catch (ResourceNotFoundException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        String safeTab = ("complaints".equals(tab) || "suggestions".equals(tab)) ? tab : "all";
+        return "redirect:/admin/feedback?tab=" + safeTab;
     }
 
     @GetMapping("/access-denied")

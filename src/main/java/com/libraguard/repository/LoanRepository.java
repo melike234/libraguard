@@ -13,6 +13,8 @@ public interface LoanRepository extends JpaRepository<Loan, Long> {
 
     long countByMemberIdAndStatus(Long memberId, LoanStatus status);
 
+    boolean existsByMemberIdAndBookIdAndStatus(Long memberId, Long bookId, LoanStatus status);
+
     boolean existsByMemberIdAndStatusAndDueDateBefore(Long memberId, LoanStatus status, LocalDate date);
 
     @Query("""

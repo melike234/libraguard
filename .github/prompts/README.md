@@ -1,6 +1,6 @@
 # Test prompt'ları
 
-Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**15 test sınıfı, 73 prompt**).
+Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**18 test sınıfı, 86 prompt**).
 
 ## Agent modunda kullanım
 
@@ -119,6 +119,15 @@ Spring context açılışı
 |---|---|
 | [contextLoads](LibraGuardApplicationTests/contextLoads.prompt.md) | `contextLoads` davranışını doğrula (context Loads). |
 
+## AdminAnalyticsServiceTest (2)
+
+Yönetici stok artırım uyarıları ve kategori analitik birim testleri
+
+| Prompt | Doğruladığı davranış |
+|---|---|
+| [getStockAlerts_returnsDepletedBooksSortedByWaitingDemand](AdminAnalyticsServiceTest/getStockAlerts_returnsDepletedBooksSortedByWaitingDemand.prompt.md) | `getStockAlerts_returnsDepletedBooksSortedByWaitingDemand` davranışını doğrula (get Stock Alerts returns Depleted Books Sorted By Waiting Demand). |
+| [getCategoryDistribution_groupsAndSortsDescending](AdminAnalyticsServiceTest/getCategoryDistribution_groupsAndSortsDescending.prompt.md) | `getCategoryDistribution_groupsAndSortsDescending` davranışını doğrula (get Category Distribution groups And Sorts Descending). |
+
 ## AuthServiceTest (6)
 
 Kimlik doğrulama ve rol yönetimi birim testleri
@@ -148,6 +157,18 @@ Kitap iş kuralları birim testleri
 | [deleteBook_rejectsWhenCopiesAreBorrowed](BookServiceTest/deleteBook_rejectsWhenCopiesAreBorrowed.prompt.md) | `deleteBook_rejectsWhenCopiesAreBorrowed` davranışını doğrula (delete Book rejects When Copies Are Borrowed). |
 | [deleteBook_deletesWhenAllCopiesAvailable](BookServiceTest/deleteBook_deletesWhenAllCopiesAvailable.prompt.md) | `deleteBook_deletesWhenAllCopiesAvailable` davranışını doğrula (delete Book deletes When All Copies Available). |
 
+## FeedbackServiceTest (5)
+
+Üye şikayet/öneri ve yönetici analiz birim testleri
+
+| Prompt | Doğruladığı davranış |
+|---|---|
+| [create_savesComplaintWithTrimmedFields](FeedbackServiceTest/create_savesComplaintWithTrimmedFields.prompt.md) | `create_savesComplaintWithTrimmedFields` davranışını doğrula (create saves Complaint With Trimmed Fields). |
+| [create_rejectsBlankSubjectOrMessage](FeedbackServiceTest/create_rejectsBlankSubjectOrMessage.prompt.md) | `create_rejectsBlankSubjectOrMessage` davranışını doğrula (create rejects Blank Subject Or Message). |
+| [respond_updatesStatusAndAdminReply](FeedbackServiceTest/respond_updatesStatusAndAdminReply.prompt.md) | `respond_updatesStatusAndAdminReply` davranışını doğrula (respond updates Status And Admin Reply). |
+| [respond_throwsWhenNotFound](FeedbackServiceTest/respond_throwsWhenNotFound.prompt.md) | `respond_throwsWhenNotFound` davranışını doğrula (respond throws When Not Found). |
+| [buildAnalytics_calculatesCountsResolutionRateAndTopTopic](FeedbackServiceTest/buildAnalytics_calculatesCountsResolutionRateAndTopTopic.prompt.md) | `buildAnalytics_calculatesCountsResolutionRateAndTopTopic` davranışını doğrula (build Analytics calculates Counts Resolution Rate And Top Topic). |
+
 ## LibraryPolicyTest (5)
 
 Kütüphane ceza ve süre sınır değer testleri
@@ -160,7 +181,7 @@ Kütüphane ceza ve süre sınır değer testleri
 | [calculateFine_capsAtOneHundredFiftyTl](LibraryPolicyTest/calculateFine_capsAtOneHundredFiftyTl.prompt.md) | `calculateFine_capsAtOneHundredFiftyTl` davranışını doğrula (calculate Fine caps At One Hundred Fifty Tl). |
 | [isOverdue_returnsTrueOnlyAfterDueDate](LibraryPolicyTest/isOverdue_returnsTrueOnlyAfterDueDate.prompt.md) | `isOverdue_returnsTrueOnlyAfterDueDate` davranışını doğrula (is Overdue returns True Only After Due Date). |
 
-## LoanServiceTest (8)
+## LoanServiceTest (9)
 
 Ödünç & iade iş kuralları birim testleri
 
@@ -170,6 +191,7 @@ Kütüphane ceza ve süre sınır değer testleri
 | [borrowBook_rejectsInactiveMember](LoanServiceTest/borrowBook_rejectsInactiveMember.prompt.md) | `borrowBook_rejectsInactiveMember` davranışını doğrula (borrow Book rejects Inactive Member). |
 | [borrowBook_rejectsMemberWithOverdueLoan](LoanServiceTest/borrowBook_rejectsMemberWithOverdueLoan.prompt.md) | `borrowBook_rejectsMemberWithOverdueLoan` davranışını doğrula (borrow Book rejects Member With Overdue Loan). |
 | [borrowBook_rejectsWhenMemberAlreadyHasThreeActiveLoans](LoanServiceTest/borrowBook_rejectsWhenMemberAlreadyHasThreeActiveLoans.prompt.md) | `borrowBook_rejectsWhenMemberAlreadyHasThreeActiveLoans` davranışını doğrula (borrow Book rejects When Member Already Has Three Active Loans). |
+| [borrowBook_rejectsSameBookAlreadyActiveForMember](LoanServiceTest/borrowBook_rejectsSameBookAlreadyActiveForMember.prompt.md) | `borrowBook_rejectsSameBookAlreadyActiveForMember` davranışını doğrula (borrow Book rejects Same Book Already Active For Member). |
 | [borrowBook_rejectsWhenStockIsZero](LoanServiceTest/borrowBook_rejectsWhenStockIsZero.prompt.md) | `borrowBook_rejectsWhenStockIsZero` davranışını doğrula (borrow Book rejects When Stock Is Zero). |
 | [returnBook_restoresStockAndCalculatesLateFine](LoanServiceTest/returnBook_restoresStockAndCalculatesLateFine.prompt.md) | `returnBook_restoresStockAndCalculatesLateFine` davranışını doğrula (return Book restores Stock And Calculates Late Fine). |
 | [returnBook_rejectsAlreadyReturnedLoan](LoanServiceTest/returnBook_rejectsAlreadyReturnedLoan.prompt.md) | `returnBook_rejectsAlreadyReturnedLoan` davranışını doğrula (return Book rejects Already Returned Loan). |
@@ -189,3 +211,15 @@ Kütüphane ceza ve süre sınır değer testleri
 | [updateMember_rejectsEmailUsedByAnotherMember](MemberServiceTest/updateMember_rejectsEmailUsedByAnotherMember.prompt.md) | `updateMember_rejectsEmailUsedByAnotherMember` davranışını doğrula (update Member rejects Email Used By Another Member). |
 | [updateMemberStatus_togglesActiveState](MemberServiceTest/updateMemberStatus_togglesActiveState.prompt.md) | `updateMemberStatus_togglesActiveState` davranışını doğrula (update Member Status toggles Active State). |
 | [deleteMember_deletesExistingRecord](MemberServiceTest/deleteMember_deletesExistingRecord.prompt.md) | `deleteMember_deletesExistingRecord` davranışını doğrula (delete Member deletes Existing Record). |
+
+## ReservationServiceTest (5)
+
+Kitap rezervasyonu ve sıra kuralları birim testleri
+
+| Prompt | Doğruladığı davranış |
+|---|---|
+| [reserveBook_createsWaitingReservationWhenOutOfStock](ReservationServiceTest/reserveBook_createsWaitingReservationWhenOutOfStock.prompt.md) | `reserveBook_createsWaitingReservationWhenOutOfStock` davranışını doğrula (reserve Book creates Waiting Reservation When Out Of Stock). |
+| [reserveBook_rejectsWhenBookHasAvailableCopies](ReservationServiceTest/reserveBook_rejectsWhenBookHasAvailableCopies.prompt.md) | `reserveBook_rejectsWhenBookHasAvailableCopies` davranışını doğrula (reserve Book rejects When Book Has Available Copies). |
+| [reserveBook_rejectsWhenAlreadyBorrowedBySameMember](ReservationServiceTest/reserveBook_rejectsWhenAlreadyBorrowedBySameMember.prompt.md) | `reserveBook_rejectsWhenAlreadyBorrowedBySameMember` davranışını doğrula (reserve Book rejects When Already Borrowed By Same Member). |
+| [reserveBook_rejectsDuplicateWaitingReservation](ReservationServiceTest/reserveBook_rejectsDuplicateWaitingReservation.prompt.md) | `reserveBook_rejectsDuplicateWaitingReservation` davranışını doğrula (reserve Book rejects Duplicate Waiting Reservation). |
+| [cancelReservation_blocksCancellingAnotherMembersReservation](ReservationServiceTest/cancelReservation_blocksCancellingAnotherMembersReservation.prompt.md) | `cancelReservation_blocksCancellingAnotherMembersReservation` davranışını doğrula (cancel Reservation blocks Cancelling Another Members Reservation). |

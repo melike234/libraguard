@@ -93,6 +93,11 @@ public class LoanService {
             throw new BusinessRuleException("Gecikmiş kitabı bulunan üye yeni kitap ödünç alamaz");
         }
 
+        // Aynı üyenin elinde aktif olarak bulunan bir kitabı ikinci kez ödünç almasını engeller
+        if (loanRepository.existsByMemberIdAndBookIdAndStatus(member.getId(), book.getId(), LoanStatus.ACTIVE)) {
+            throw new BusinessRuleException("Bu kitabı zaten ödünç aldınız; iade etmeden tekrar alamazsınız");
+        }
+
         long activeCount = loanRepository.countByMemberIdAndStatus(member.getId(), LoanStatus.ACTIVE);
         if (activeCount >= LibraryPolicy.MAX_ACTIVE_LOANS) {
             throw new BusinessRuleException(

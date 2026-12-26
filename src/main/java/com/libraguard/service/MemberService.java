@@ -40,6 +40,13 @@ public class MemberService {
     }
 
     @Transactional
+    public Member findOrCreateByEmail(String fullName, String email) {
+        String normalizedEmail = normalizeEmail(email);
+        return memberRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseGet(() -> memberRepository.save(new Member(fullName.trim(), normalizedEmail, true)));
+    }
+
+    @Transactional
     public MemberResponse createMember(MemberRequest request) {
         String normalizedEmail = normalizeEmail(request.email());
         if (memberRepository.existsByEmailIgnoreCase(normalizedEmail)) {

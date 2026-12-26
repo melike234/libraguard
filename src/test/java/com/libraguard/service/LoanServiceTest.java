@@ -111,10 +111,25 @@ class LoanServiceTest {
         when(memberService.findEntityOrThrow(10L)).thenReturn(sampleMember(true));
         when(loanRepository.existsByMemberIdAndStatusAndDueDateBefore(10L, LoanStatus.ACTIVE, borrowDate))
                 .thenReturn(false);
+        when(loanRepository.existsByMemberIdAndBookIdAndStatus(10L, 1L, LoanStatus.ACTIVE)).thenReturn(false);
         when(loanRepository.countByMemberIdAndStatus(10L, LoanStatus.ACTIVE)).thenReturn(3L);
 
         assertThatThrownBy(() -> loanService.borrowBook(new BorrowRequest(1L, 10L, borrowDate)))
                 .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void borrowBook_rejectsSameBookAlreadyActiveForMember() {
+        LocalDate borrowDate = LocalDate.of(2026, 3, 1);
+        when(bookService.findEntityOrThrow(1L)).thenReturn(sampleBook(2));
+        when(memberService.findEntityOrThrow(10L)).thenReturn(sampleMember(true));
+        when(loanRepository.existsByMemberIdAndStatusAndDueDateBefore(10L, LoanStatus.ACTIVE, borrowDate))
+                .thenReturn(false);
+        when(loanRepository.existsByMemberIdAndBookIdAndStatus(10L, 1L, LoanStatus.ACTIVE)).thenReturn(true);
+
+        assertThatThrownBy(() -> loanService.borrowBook(new BorrowRequest(1L, 10L, borrowDate)))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("zaten ödünç aldınız");
     }
 
     @Test

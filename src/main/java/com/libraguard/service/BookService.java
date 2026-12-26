@@ -60,7 +60,9 @@ public class BookService {
                 normalizedIsbn,
                 request.category().trim(),
                 totalCopies,
-                availableCopies
+                availableCopies,
+                trimToNull(request.description()),
+                trimToNull(request.quote())
         );
 
         return BookResponse.from(bookRepository.save(book));
@@ -94,7 +96,24 @@ public class BookService {
         existing.setCategory(request.category().trim());
         existing.setTotalCopies(newTotal);
         existing.setAvailableCopies(newAvailable);
+        if (request.description() != null) {
+            existing.setDescription(trimToNull(request.description()));
+        }
+        if (request.quote() != null) {
+            existing.setQuote(trimToNull(request.quote()));
+        }
 
+        return BookResponse.from(bookRepository.save(existing));
+    }
+
+    @Transactional
+    public BookResponse restockBook(Long id, int addCopies) {
+        if (addCopies < 1 || addCopies > 50) {
+            throw new BusinessRuleException("Eklenecek kopya sayısı 1 ile 50 arasında olmalıdır");
+        }
+        Book existing = findEntityOrThrow(id);
+        existing.setTotalCopies(existing.getTotalCopies() + addCopies);
+        existing.setAvailableCopies(existing.getAvailableCopies() + addCopies);
         return BookResponse.from(bookRepository.save(existing));
     }
 

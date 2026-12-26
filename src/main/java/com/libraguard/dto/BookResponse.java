@@ -9,7 +9,9 @@ public record BookResponse(
         String isbn,
         String category,
         Integer totalCopies,
-        Integer availableCopies
+        Integer availableCopies,
+        String description,
+        String quote
 ) {
     public static BookResponse from(Book book) {
         return new BookResponse(
@@ -19,7 +21,9 @@ public record BookResponse(
                 book.getIsbn(),
                 book.getCategory(),
                 book.getTotalCopies(),
-                book.getAvailableCopies()
+                book.getAvailableCopies(),
+                book.getDescription(),
+                book.getQuote()
         );
     }
 }

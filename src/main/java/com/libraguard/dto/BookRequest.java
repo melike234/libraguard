@@ -26,6 +26,22 @@ public record BookRequest(
         Integer totalCopies,
 
         @Min(value = 0, message = "Müsait kopya sayısı 0'dan küçük olamaz")
-        Integer availableCopies
+        Integer availableCopies,
+
+        @Size(max = 1000, message = "Açıklama en fazla 1000 karakter olabilir")
+        String description,
+
+        @Size(max = 500, message = "Alıntı en fazla 500 karakter olabilir")
+        String quote
 ) {
+    public BookRequest(
+            String title,
+            String author,
+            String isbn,
+            String category,
+            Integer totalCopies,
+            Integer availableCopies
+    ) {
+        this(title, author, isbn, category, totalCopies, availableCopies, null, null);
+    }
 }

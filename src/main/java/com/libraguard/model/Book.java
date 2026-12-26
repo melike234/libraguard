@@ -33,16 +33,37 @@ public class Book {
     @Column(name = "available_copies", nullable = false)
     private Integer availableCopies;
 
+    @Column(length = 1000)
+    private String description;
+
+    @Column(length = 500)
+    private String quote;
+
     public Book() {
     }
 
     public Book(String title, String author, String isbn, String category, Integer totalCopies, Integer availableCopies) {
+        this(title, author, isbn, category, totalCopies, availableCopies, null, null);
+    }
+
+    public Book(
+            String title,
+            String author,
+            String isbn,
+            String category,
+            Integer totalCopies,
+            Integer availableCopies,
+            String description,
+            String quote
+    ) {
         this.title = title;
         this.author = author;
         this.isbn = isbn;
         this.category = category;
         this.totalCopies = totalCopies;
         this.availableCopies = availableCopies;
+        this.description = description;
+        this.quote = quote;
     }
 
     public Long getId() {
@@ -99,5 +120,21 @@ public class Book {
 
     public void setAvailableCopies(Integer availableCopies) {
         this.availableCopies = availableCopies;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getQuote() {
+        return quote;
+    }
+
+    public void setQuote(String quote) {
+        this.quote = quote;
     }
 }
