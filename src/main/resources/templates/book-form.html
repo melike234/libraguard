@@ -15,7 +15,6 @@
             <h1 th:text="${book == null} ? 'Yeni Kitap Ekle' : 'Kitap Düzenle'">Kitap Formu</h1>
             <p class="page-subtitle">ISBN 10 veya 13 haneli ve benzersiz olmalıdır</p>
         </div>
-        <a th:href="@{/books}" class="btn btn-secondary">Listeye Dön</a>
     </div>
 
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>

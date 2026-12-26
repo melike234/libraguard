@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şikayet &amp; Öneri | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Şikayet &amp; Öneri</h1>
+            <p class="page-subtitle">Kütüphane, kitap stokları veya uygulama hakkındaki görüşlerini yöneticiye ilet</p>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card">
+        <h2>Yeni Bildirim Gönder</h2>
+        <form th:action="@{/feedback}" method="post" class="feedback-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="type">Bildirim Türü</label>
+                    <select id="type" name="type" required>
+                        <option value="SUGGESTION">Öneri</option>
+                        <option value="COMPLAINT">Şikayet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="category">Konu Kategorisi</label>
+                    <select id="category" name="category" required>
+                        <option value="Yeni Kitap Talebi">Yeni Kitap Talebi</option>
+                        <option value="Stok Yetersizliği">Stok Yetersizliği</option>
+                        <option value="Fiziksel Durum">Kitap Fiziksel Durumu</option>
+                        <option value="Süre / Ceza">Ödünç Süresi / Ceza</option>
+                        <option value="Arayüz / Kullanım">Arayüz / Kullanım</option>
+                        <option value="Genel">Genel</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="subject">Başlık</label>
+                    <input id="subject" name="subject" type="text" required maxlength="140"
+                           placeholder="Örn: Dune serisinin diğer kitapları da eklensin">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="message">Detaylı Açıklama</label>
+                    <textarea id="message" name="message" rows="3" required maxlength="1000"
+                              placeholder="Şikayetini veya önerini kısaca açıkla..."></textarea>
+                </div>
+            </div>
+            <div style="margin-top: 14px;">
+                <button type="submit" class="btn btn-primary">Yöneticiye Gönder</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Gönderdiğim Şikayet ve Öneriler (<span th:text="${#lists.size(myFeedbacks)}">0</span>)</h2>
+
+        <div class="feedback-list" th:if="${!#lists.isEmpty(myFeedbacks)}">
+            <article class="feedback-item" th:each="fb : ${myFeedbacks}">
+                <div class="feedback-item-head">
+                    <div class="feedback-badges">
+                        <span th:if="${fb.type.name() == 'COMPLAINT'}" class="badge badge-danger">Şikayet</span>
+                        <span th:if="${fb.type.name() == 'SUGGESTION'}" class="badge badge-info">Öneri</span>
+                        <span class="badge badge-neutral" th:text="${fb.category}">Kategori</span>
+                    </div>
+                    <div>
+                        <span th:if="${fb.status.name() == 'OPEN'}" class="badge badge-warning">Beklemede</span>
+                        <span th:if="${fb.status.name() == 'IN_PROGRESS'}" class="badge badge-info">İnceleniyor</span>
+                        <span th:if="${fb.status.name() == 'RESOLVED'}" class="badge badge-success">Çözüldü</span>
+                    </div>
+                </div>
+                <h3 class="feedback-subject" th:text="${fb.subject}">Başlık</h3>
+                <p class="feedback-body" th:text="${fb.message}">Mesaj</p>
+                <div class="admin-reply-box" th:if="${fb.adminReply != null and !fb.adminReply.isBlank()}">
+                    <div class="admin-reply-label">Yönetici Geri Bildirimi</div>
+                    <p th:text="${fb.adminReply}">Yanıt</p>
+                </div>
+            </article>
+        </div>
+
+        <p th:if="${#lists.isEmpty(myFeedbacks)}" class="page-subtitle">
+            Henüz gönderdiğin bir şikayet veya öneri yok. Yukarıdaki formdan ilk bildirimini gönderebilirsin.
+        </p>
+    </section>
+</main>
+</body>
+</html>

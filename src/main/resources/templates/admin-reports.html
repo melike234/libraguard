@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Raporlar | LibraGuard</title>
+    <title>Analitik &amp; Grafikler | LibraGuard</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
@@ -12,33 +13,128 @@
 <main class="container">
     <div class="page-header">
         <div>
-            <h1>Yönetim Raporları</h1>
-            <p class="page-subtitle">Kategori dağılımı, stok durumu, gecikmeler ve toplam ceza özeti</p>
+            <h1>Yönetim Raporları &amp; Grafikler</h1>
+            <p class="page-subtitle">Katalog dağılımı, en çok okunan kitaplar, stok doluluk oranı ve stok artırım önerileri</p>
         </div>
     </div>
 
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
     <section class="stats-grid">
         <div class="stat-card"><div class="stat-label">Kitap Çeşidi</div><div class="stat-value" th:text="${totalBooks}">0</div></div>
-        <div class="stat-card"><div class="stat-label">Toplam Kopya</div><div class="stat-value" th:text="${totalCopies}">0</div></div>
-        <div class="stat-card"><div class="stat-label">Ödünçte Kopya</div><div class="stat-value" th:text="${borrowedCopies}">0</div></div>
-        <div class="stat-card"><div class="stat-label">Toplam Ödünç İşlemi</div><div class="stat-value" th:text="${totalLoans}">0</div></div>
-        <div class="stat-card"><div class="stat-label">Gecikmiş Kitap</div><div class="stat-value danger" th:text="${overdueCount}">0</div></div>
-        <div class="stat-card"><div class="stat-label">Toplam Ceza</div><div class="stat-value" th:text="${totalFines + ' TL'}">0 TL</div></div>
+        <div class="stat-card accent-indigo"><div class="stat-label">Toplam / Rafta Kopya</div><div class="stat-value" th:text="${totalCopies + ' / ' + availableCopies}">0 / 0</div></div>
+        <div class="stat-card accent-green"><div class="stat-label">Ödünçte Kopya</div><div class="stat-value" th:text="${borrowedCopies}">0</div></div>
+        <a th:href="@{/loans/overdue}" class="stat-card stat-card-link accent-red"><span class="stat-arrow">↗</span><div class="stat-label">Gecikmiş / Ceza</div><div class="stat-value danger" th:text="${overdueCount + ' · ' + totalFines + ' TL'}">0</div></a>
+    </section>
+
+    <section class="charts-grid">
+        <div class="card chart-card">
+            <h2>Kategoriye Göre Kitap Dağılımı</h2>
+            <div class="chart-wrap"><canvas id="repCategoryChart"></canvas></div>
+        </div>
+        <div class="card chart-card">
+            <h2>En Çok Okunan &amp; Talep Gören Kitaplar</h2>
+            <div class="chart-wrap"><canvas id="repTopBooksChart"></canvas></div>
+        </div>
+    </section>
+
+    <section class="card stock-alert-card" th:if="${!#lists.isEmpty(stockAlerts)}">
+        <div class="section-head-row">
+            <h2>Stok Artırım Uyarıları (<span th:text="${#lists.size(stockAlerts)}">0</span>)</h2>
+            <span class="badge badge-warning">Yüksek Talep / Tükenenler</span>
+        </div>
+        <div class="stock-alert-list">
+            <div class="stock-alert-item" th:each="alert : ${stockAlerts}">
+                <div>
+                    <div class="stock-alert-title" th:text="${alert.title + ' — ' + alert.author}">Kitap</div>
+                    <div class="stock-alert-meta">
+                        <span class="badge badge-danger" th:text="${alert.reason}">Stok tükendi</span>
+                        <span th:text="${'Toplam: ' + alert.totalCopies + ' · Rafta: ' + alert.availableCopies + ' · Ödünç: ' + alert.loanCount}">Detay</span>
+                    </div>
+                </div>
+                <form th:action="@{/admin/books/{id}/restock(id=${alert.bookId})}" method="post" class="inline-form">
+                    <input type="hidden" name="addCopies" th:value="${alert.recommendedAdd}">
+                    <input type="hidden" name="redirectTo" value="/admin/reports">
+                    <button type="submit" class="btn btn-primary btn-sm"
+                            th:text="${'+' + alert.recommendedAdd + ' Kopya Ekle'}">+2 Kopya Ekle</button>
+                </form>
+            </div>
+        </div>
     </section>
 
     <section class="card">
-        <h2>Kategoriye Göre Kitap Dağılımı</h2>
-        <table th:if="${!#maps.isEmpty(categoryCounts)}">
-            <thead><tr><th>Kategori</th><th>Kitap Sayısı</th></tr></thead>
-            <tbody>
-            <tr th:each="entry : ${categoryCounts}">
-                <td th:text="${entry.key}">Kategori</td>
-                <td th:text="${entry.value}">0</td>
-            </tr>
-            </tbody>
-        </table>
-        <p th:if="${#maps.isEmpty(categoryCounts)}" class="page-subtitle">Henüz kategori verisi bulunmuyor.</p>
+        <h2>Kategori Detay Tablosu</h2>
+        <div class="table-wrapper" th:if="${!#maps.isEmpty(categoryCounts)}">
+            <table>
+                <thead><tr><th>Kategori</th><th>Kitap Sayısı</th></tr></thead>
+                <tbody>
+                <tr th:each="entry : ${categoryCounts}">
+                    <td th:text="${entry.key}">Kategori</td>
+                    <td th:text="${entry.value}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 </main>
+
+<script th:inline="javascript">
+    const repCatLabels = /*[[${categoryLabels}]]*/ [];
+    const repCatValues = /*[[${categoryValues}]]*/ [];
+    const repTopLabels = /*[[${topBookLabels}]]*/ [];
+    const repTopValues = /*[[${topBookValues}]]*/ [];
+
+    const palette = ['#6366f1', '#22c55e', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7', '#ef4444', '#14b8a6', '#84cc16', '#f97316'];
+
+    if (window.Chart && repCatLabels.length) {
+        new Chart(document.getElementById('repCategoryChart'), {
+            type: 'bar',
+            data: {
+                labels: repCatLabels,
+                datasets: [{
+                    label: 'Kitap Sayısı',
+                    data: repCatValues,
+                    backgroundColor: palette,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+            }
+        });
+    }
+
+    if (window.Chart && repTopLabels.length) {
+        new Chart(document.getElementById('repTopBooksChart'), {
+            type: 'bar',
+            data: {
+                labels: repTopLabels,
+                datasets: [{
+                    label: 'Ödünç + Sıra Talebi',
+                    data: repTopValues,
+                    backgroundColor: '#6366f1',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                    y: { ticks: { color: '#e2e8f0' }, grid: { display: false } }
+                }
+            }
+        });
+    }
+</script>
 </body>
 </html>

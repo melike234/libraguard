@@ -104,6 +104,33 @@
         </div>
         <p th:if="${#lists.isEmpty(loans)}" class="page-subtitle">Henüz ödünç kaydı bulunmuyor.</p>
     </section>
+
+    <section class="card">
+        <h2>Bekleyen Kitap Rezervasyonları</h2>
+        <div class="table-wrapper" th:if="${reservations != null and !#lists.isEmpty(reservations)}">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Kitap</th><th>Üye</th><th>Talep Tarihi</th><th>Durum</th><th>İşlem</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="res : ${reservations}">
+                    <td th:text="${res.id}">1</td>
+                    <td th:text="${res.bookTitle}">Kitap</td>
+                    <td th:text="${res.memberName}">Üye</td>
+                    <td th:text="${#temporals.format(res.createdAt, 'yyyy-MM-dd HH:mm')}">-</td>
+                    <td><span class="badge badge-warning">Sırada Bekliyor</span></td>
+                    <td>
+                        <form th:action="@{/reservations/{id}/cancel(id=${res.id})}" method="post" style="display:inline;">
+                            <input type="hidden" name="redirectTo" value="/loans">
+                            <button type="submit" class="btn btn-danger btn-sm">İptal Et</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${reservations == null or #lists.isEmpty(reservations)}" class="page-subtitle">Bekleyen kitap rezervasyonu bulunmuyor.</p>
+    </section>
 </main>
 </body>
 </html>

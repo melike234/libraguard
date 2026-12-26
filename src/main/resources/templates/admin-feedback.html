@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şikayet &amp; Öneri Yönetimi | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Şikayet &amp; Öneri Analiz Merkezi</h1>
+            <p class="page-subtitle">Üyelerden gelen şikayetleri ve önerileri ayrı ayrı incele, analiz et ve geri bildirim yaz</p>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <!-- OTOMATIK ANALIZ KARTLARI -->
+    <section class="stats-grid">
+        <div class="stat-card accent-red">
+            <div class="stat-label">Toplam / Açık Şikayet</div>
+            <div class="stat-value danger" th:text="${analytics.complaints + ' / ' + analytics.openComplaints}">0 / 0</div>
+            <div class="stat-sub">Çözüm bekleyen şikayet sayısı</div>
+        </div>
+        <div class="stat-card accent-indigo">
+            <div class="stat-label">Toplam / Açık Öneri</div>
+            <div class="stat-value" th:text="${analytics.suggestions + ' / ' + analytics.openSuggestions}">0 / 0</div>
+            <div class="stat-sub">Değerlendirilen iyileştirme önerisi</div>
+        </div>
+        <div class="stat-card accent-green">
+            <div class="stat-label">Çözüm Oranı</div>
+            <div class="stat-value success" th:text="${analytics.resolutionRate + '%'}">0%</div>
+            <div class="stat-sub" th:text="${analytics.resolved + ' / ' + analytics.total + ' kayıt çözüldü'}">0 kayıt</div>
+        </div>
+        <div class="stat-card accent-amber">
+            <div class="stat-label">En Yoğun Konu</div>
+            <div class="stat-value" style="font-size: 1.25rem;" th:text="${analytics.topTopic}">-</div>
+            <div class="stat-sub">Öncelikli aksiyon önerilen alan</div>
+        </div>
+    </section>
+
+    <!-- KONU ANALIZ BARLARI -->
+    <section class="card" th:if="${!#maps.isEmpty(analytics.categoryBreakdown)}">
+        <h2>Konu Bazlı Yoğunluk Analizi</h2>
+        <div class="topic-bars">
+            <div class="topic-bar-row" th:each="entry : ${analytics.categoryBreakdown}">
+                <div class="topic-bar-label" th:text="${entry.key}">Konu</div>
+                <div class="topic-bar-track">
+                    <div class="topic-bar-fill"
+                         th:style="'width:' + (${analytics.total > 0 ? (entry.value * 100 / analytics.total) : 0}) + '%'"></div>
+                </div>
+                <div class="topic-bar-count" th:text="${entry.value + ' kayıt'}">0</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEKME FILTRESI -->
+    <div class="tab-strip">
+        <a th:href="@{/admin/feedback(tab='all')}"
+           th:classappend="${activeTab == 'all'} ? 'active'" class="tab-pill">
+            Tümü (<span th:text="${analytics.total}">0</span>)
+        </a>
+        <a th:href="@{/admin/feedback(tab='complaints')}"
+           th:classappend="${activeTab == 'complaints'} ? 'active'" class="tab-pill tab-danger">
+            Şikayetler (<span th:text="${analytics.complaints}">0</span>)
+        </a>
+        <a th:href="@{/admin/feedback(tab='suggestions')}"
+           th:classappend="${activeTab == 'suggestions'} ? 'active'" class="tab-pill tab-info">
+            Öneriler (<span th:text="${analytics.suggestions}">0</span>)
+        </a>
+    </div>
+
+    <!-- SIKAYETLER BOLUMU -->
+    <section class="card card-complaint" th:if="${activeTab == 'all' or activeTab == 'complaints'}">
+        <h2>Şikayetler (<span th:text="${#lists.size(complaints)}">0</span>)</h2>
+        <div class="feedback-list" th:if="${!#lists.isEmpty(complaints)}">
+            <article class="feedback-item" th:each="fb : ${complaints}">
+                <div class="feedback-item-head">
+                    <div class="feedback-badges">
+                        <span class="badge badge-danger">Şikayet</span>
+                        <span class="badge badge-neutral" th:text="${fb.category}">Kategori</span>
+                        <span class="feedback-author" th:text="${fb.userName + ' · ' + fb.userEmail}">Üye</span>
+                    </div>
+                    <div>
+                        <span th:if="${fb.status.name() == 'OPEN'}" class="badge badge-warning">Beklemede</span>
+                        <span th:if="${fb.status.name() == 'IN_PROGRESS'}" class="badge badge-info">İnceleniyor</span>
+                        <span th:if="${fb.status.name() == 'RESOLVED'}" class="badge badge-success">Çözüldü</span>
+                    </div>
+                </div>
+                <h3 class="feedback-subject" th:text="${fb.subject}">Başlık</h3>
+                <p class="feedback-body" th:text="${fb.message}">Mesaj</p>
+
+                <form th:action="@{/admin/feedback/{id}/respond(id=${fb.id})}" method="post" class="admin-respond-form">
+                    <input type="hidden" name="tab" th:value="${activeTab}">
+                    <div class="respond-row">
+                        <select name="status" class="respond-select">
+                            <option value="OPEN" th:selected="${fb.status.name() == 'OPEN'}">Beklemede</option>
+                            <option value="IN_PROGRESS" th:selected="${fb.status.name() == 'IN_PROGRESS'}">İnceleniyor</option>
+                            <option value="RESOLVED" th:selected="${fb.status.name() == 'RESOLVED'}">Çözüldü</option>
+                        </select>
+                        <input type="text" name="adminReply" class="respond-input"
+                               th:value="${fb.adminReply}"
+                               placeholder="Üyeye görünecek düzeltme / geri bildirim yanıtını yaz...">
+                        <button type="submit" class="btn btn-primary btn-sm">Kaydet &amp; Yanıtla</button>
+                    </div>
+                </form>
+            </article>
+        </div>
+        <p th:if="${#lists.isEmpty(complaints)}" class="page-subtitle">Henüz şikayet kaydı yok.</p>
+    </section>
+
+    <!-- ONERILER BOLUMU -->
+    <section class="card card-suggestion" th:if="${activeTab == 'all' or activeTab == 'suggestions'}">
+        <h2>Öneriler (<span th:text="${#lists.size(suggestions)}">0</span>)</h2>
+        <div class="feedback-list" th:if="${!#lists.isEmpty(suggestions)}">
+            <article class="feedback-item" th:each="fb : ${suggestions}">
+                <div class="feedback-item-head">
+                    <div class="feedback-badges">
+                        <span class="badge badge-info">Öneri</span>
+                        <span class="badge badge-neutral" th:text="${fb.category}">Kategori</span>
+                        <span class="feedback-author" th:text="${fb.userName + ' · ' + fb.userEmail}">Üye</span>
+                    </div>
+                    <div>
+                        <span th:if="${fb.status.name() == 'OPEN'}" class="badge badge-warning">Beklemede</span>
+                        <span th:if="${fb.status.name() == 'IN_PROGRESS'}" class="badge badge-info">İnceleniyor</span>
+                        <span th:if="${fb.status.name() == 'RESOLVED'}" class="badge badge-success">Çözüldü</span>
+                    </div>
+                </div>
+                <h3 class="feedback-subject" th:text="${fb.subject}">Başlık</h3>
+                <p class="feedback-body" th:text="${fb.message}">Mesaj</p>
+
+                <form th:action="@{/admin/feedback/{id}/respond(id=${fb.id})}" method="post" class="admin-respond-form">
+                    <input type="hidden" name="tab" th:value="${activeTab}">
+                    <div class="respond-row">
+                        <select name="status" class="respond-select">
+                            <option value="OPEN" th:selected="${fb.status.name() == 'OPEN'}">Beklemede</option>
+                            <option value="IN_PROGRESS" th:selected="${fb.status.name() == 'IN_PROGRESS'}">İnceleniyor</option>
+                            <option value="RESOLVED" th:selected="${fb.status.name() == 'RESOLVED'}">Çözüldü</option>
+                        </select>
+                        <input type="text" name="adminReply" class="respond-input"
+                               th:value="${fb.adminReply}"
+                               placeholder="Üyeye görünecek değerlendirme / geri bildirim yanıtını yaz...">
+                        <button type="submit" class="btn btn-primary btn-sm">Kaydet &amp; Yanıtla</button>
+                    </div>
+                </form>
+            </article>
+        </div>
+        <p th:if="${#lists.isEmpty(suggestions)}" class="page-subtitle">Henüz öneri kaydı yok.</p>
+    </section>
+</main>
+</body>
+</html>

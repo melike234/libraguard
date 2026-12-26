@@ -13,10 +13,8 @@
     <div class="page-header">
         <div>
             <h1>Kitaplar</h1>
-            <p class="page-subtitle">Kitap kataloğunu yönetin, arayın ve kategoriye göre filtreleyin</p>
+            <p class="page-subtitle">Kitapları kapaklı kart görünümünde veya sade listede incele</p>
         </div>
-        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
-           th:href="@{/books/new}" class="btn btn-primary">+ Yeni Kitap Sayfası</a>
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
@@ -52,21 +50,87 @@
     </section>
 
     <section class="card">
-        <h2>Kitap Listesi</h2>
-        <form th:action="@{/books}" method="get" class="filter-bar">
-            <input name="query" type="text" th:value="${query}" placeholder="Başlık, yazar veya ISBN ara...">
-            <select name="category">
-                <option value="">Tüm Kategoriler</option>
-                <option th:each="cat : ${categories}"
-                        th:value="${cat}"
-                        th:text="${cat}"
-                        th:selected="${cat.equalsIgnoreCase(selectedCategory)}"></option>
-            </select>
-            <button type="submit" class="btn btn-secondary">Filtrele</button>
-            <a th:href="@{/books}" class="btn btn-secondary">Temizle</a>
-        </form>
+        <div class="toolbar-row">
+            <form th:action="@{/books}" method="get" class="filter-bar">
+                <input name="query" type="text" th:value="${query}" placeholder="Başlık, yazar veya ISBN ara...">
+                <select name="category">
+                    <option value="">Tüm Kategoriler</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}"
+                            th:text="${cat}"
+                            th:selected="${cat.equalsIgnoreCase(selectedCategory)}"></option>
+                </select>
+                <button type="submit" class="btn btn-secondary">Filtrele</button>
+                <a th:href="@{/books}" class="btn btn-secondary">Temizle</a>
+            </form>
 
-        <div class="table-wrapper" th:if="${!#lists.isEmpty(books)}">
+            <div class="view-switcher" role="group" aria-label="Görünüm Seçimi">
+                <button type="button" id="btnGridView" class="view-btn active" onclick="setBookView('grid')">⊞ Kart Görünümü</button>
+                <button type="button" id="btnListView" class="view-btn" onclick="setBookView('list')">☰ Liste Görünümü</button>
+            </div>
+        </div>
+
+        <!-- KART (GORSELLI) GORUNUM -->
+        <div id="booksGridView" class="book-grid" th:if="${!#lists.isEmpty(books)}">
+            <article class="book-card" th:each="book : ${books}">
+                <div>
+                    <div class="book-card-head">
+                        <div>
+                            <a class="book-card-title" th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Kitap Adı</a>
+                            <div class="book-card-author" th:text="${book.author}">Yazar</div>
+                        </div>
+                        <a class="book-arrow" th:href="@{/books/{id}(id=${book.id})}" title="Kitap Detayı">↗</a>
+                    </div>
+
+                    <a th:href="@{/books/{id}(id=${book.id})}" class="book-cover-stage">
+                        <img class="book-cover-img"
+                             th:src="${'https://covers.openlibrary.org/b/isbn/' + book.isbn + '-M.jpg?default=false'}"
+                             th:alt="${book.title}"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="book-cover-fallback">
+                            <span class="book-cover-fallback-cat" th:text="${book.category}">Kategori</span>
+                            <span class="book-cover-fallback-title" th:text="${book.title}">Kitap Adı</span>
+                            <span class="book-cover-fallback-cat" th:text="${book.author}">Yazar</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="book-card-footer">
+                    <div>
+                        <span class="badge badge-neutral" th:text="${book.category}">Kategori</span>
+                        <span th:if="${book.availableCopies > 0}" class="badge badge-success"
+                              th:text="${book.availableCopies + ' adet var'}">1 adet</span>
+                        <span th:if="${book.availableCopies == 0}" class="badge badge-danger">Tükendi</span>
+                    </div>
+
+                    <div>
+                        <th:block th:if="${currentRole == 'MEMBER'}">
+                            <span th:if="${myBorrowedBookIds != null and myBorrowedBookIds.contains(book.id)}"
+                                  class="badge badge-success">Sende</span>
+                            <span th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and myReservedBookIds != null and myReservedBookIds.contains(book.id)}"
+                                  class="badge badge-warning">Sıradasın</span>
+                            <form th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and book.availableCopies > 0}"
+                                  th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-primary btn-sm">Ödünç Al</button>
+                            </form>
+                            <form th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and (myReservedBookIds == null or !myReservedBookIds.contains(book.id)) and book.availableCopies == 0}"
+                                  th:action="@{/books/{id}/reserve(id=${book.id})}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-warning btn-sm">Rezerve Et</button>
+                            </form>
+                        </th:block>
+                        <th:block th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}">
+                            <a th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-secondary btn-sm">Düzenle</a>
+                            <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                            </form>
+                        </th:block>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- LISTE (TABLO) GORUNUMU -->
+        <div id="booksListView" class="table-wrapper" style="display:none;" th:if="${!#lists.isEmpty(books)}">
             <table>
                 <thead>
                 <tr>
@@ -75,23 +139,38 @@
                     <th>Yazar</th>
                     <th>ISBN</th>
                     <th>Kategori</th>
-                    <th>Stok (Müsait/Toplam)</th>
+                    <th>Raftaki Durum</th>
                     <th>İşlem</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="book : ${books}">
                     <td th:text="${book.id}">1</td>
-                    <td th:text="${book.title}">Başlık</td>
+                    <td><a class="book-card-title" th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Başlık</a></td>
                     <td th:text="${book.author}">Yazar</td>
                     <td th:text="${book.isbn}">ISBN</td>
                     <td><span class="badge badge-neutral" th:text="${book.category}">Kategori</span></td>
                     <td>
-                        <span th:class="${book.availableCopies > 0} ? 'badge badge-success' : 'badge badge-danger'"
-                              th:text="${book.availableCopies + ' / ' + book.totalCopies}">1 / 1</span>
+                        <span th:if="${book.availableCopies > 0}" class="badge badge-success"
+                              th:text="${book.availableCopies + ' adet var'}">1 adet var</span>
+                        <span th:if="${book.availableCopies == 0}" class="badge badge-danger">Tükendi</span>
                     </td>
                     <td>
                         <a th:href="@{/books/{id}(id=${book.id})}" class="btn btn-secondary btn-sm">Detay</a>
+                        <th:block th:if="${currentRole == 'MEMBER'}">
+                            <span th:if="${myBorrowedBookIds != null and myBorrowedBookIds.contains(book.id)}"
+                                  class="badge badge-success">Sende</span>
+                            <span th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and myReservedBookIds != null and myReservedBookIds.contains(book.id)}"
+                                  class="badge badge-warning">Sıradasın</span>
+                            <form th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and book.availableCopies > 0}"
+                                  th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-primary btn-sm">Ödünç Al</button>
+                            </form>
+                            <form th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and (myReservedBookIds == null or !myReservedBookIds.contains(book.id)) and book.availableCopies == 0}"
+                                  th:action="@{/books/{id}/reserve(id=${book.id})}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-warning btn-sm">Rezerve Et</button>
+                            </form>
+                        </th:block>
                         <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
                            th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-secondary btn-sm">Düzenle</a>
                         <form th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
@@ -103,8 +182,34 @@
                 </tbody>
             </table>
         </div>
+
         <p th:if="${#lists.isEmpty(books)}" class="page-subtitle">Aramanızla eşleşen kitap bulunamadı.</p>
     </section>
 </main>
+<script>
+    function setBookView(mode) {
+        const grid = document.getElementById('booksGridView');
+        const list = document.getElementById('booksListView');
+        const btnGrid = document.getElementById('btnGridView');
+        const btnList = document.getElementById('btnListView');
+        if (!grid || !list) return;
+        if (mode === 'list') {
+            grid.style.display = 'none';
+            list.style.display = 'block';
+            btnList.classList.add('active');
+            btnGrid.classList.remove('active');
+        } else {
+            grid.style.display = 'grid';
+            list.style.display = 'none';
+            btnGrid.classList.add('active');
+            btnList.classList.remove('active');
+        }
+        try { localStorage.setItem('libraguard_books_view', mode); } catch (e) {}
+    }
+    try {
+        const saved = localStorage.getItem('libraguard_books_view');
+        if (saved === 'list') setBookView('list');
+    } catch (e) {}
+</script>
 </body>
 </html>

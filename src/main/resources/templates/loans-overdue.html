@@ -15,14 +15,13 @@
             <h1>Gecikmiş Kitaplar</h1>
             <p class="page-subtitle">Son teslim tarihi geçmiş ve henüz iade edilmemiş aktif ödünç kayıtları</p>
         </div>
-        <a th:href="@{/loans}" class="btn btn-secondary">Tüm Ödünçler</a>
     </div>
 
     <section class="card">
         <div class="table-wrapper" th:if="${!#lists.isEmpty(loans)}">
             <table>
                 <thead>
-                <tr><th>ID</th><th>Kitap</th><th>Üye</th><th>Alış</th><th>Son Teslim</th><th>İşlem</th></tr>
+                <tr><th>ID</th><th>Kitap</th><th>Üye</th><th>Alış</th><th>Son Teslim</th><th>Gecikme Cezası</th><th>İşlem</th></tr>
                 </thead>
                 <tbody>
                 <tr th:each="loan : ${loans}">
@@ -31,6 +30,7 @@
                     <td th:text="${loan.memberName}">Üye</td>
                     <td th:text="${loan.borrowDate}">-</td>
                     <td><span class="badge badge-danger" th:text="${loan.dueDate}">-</span></td>
+                    <td th:text="${loan.fineAmount + ' TL'}">0 TL</td>
                     <td>
                         <form th:action="@{/loans/{id}/return(id=${loan.id})}" method="post" style="display:inline;">
                             <button type="submit" class="btn btn-primary btn-sm">İade Al</button>

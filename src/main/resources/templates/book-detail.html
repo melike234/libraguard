@@ -16,7 +16,14 @@
             <p class="page-subtitle" th:text="${book.author}">Yazar</p>
         </div>
         <div class="quick-actions">
-            <a th:href="@{/books}" class="btn btn-secondary">Listeye Dön</a>
+            <form th:if="${currentRole == 'MEMBER' and book.availableCopies > 0}"
+                  th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-primary">Ödünç Al</button>
+            </form>
+            <form th:if="${currentRole == 'MEMBER' and book.availableCopies == 0}"
+                  th:action="@{/books/{id}/reserve(id=${book.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-warning">Rezerve Et</button>
+            </form>
             <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
                th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-primary">Düzenle</a>
         </div>
@@ -26,23 +33,60 @@
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
     <section class="card">
-        <h2>Kitap Bilgileri</h2>
-        <table>
-            <tbody>
-            <tr><th>ID</th><td th:text="${book.id}">1</td></tr>
-            <tr><th>Başlık</th><td th:text="${book.title}">Başlık</td></tr>
-            <tr><th>Yazar</th><td th:text="${book.author}">Yazar</td></tr>
-            <tr><th>ISBN</th><td th:text="${book.isbn}">ISBN</td></tr>
-            <tr><th>Kategori</th><td><span class="badge badge-neutral" th:text="${book.category}">Kategori</span></td></tr>
-            <tr>
-                <th>Stok Durumu</th>
-                <td>
-                    <span th:class="${book.availableCopies > 0} ? 'badge badge-success' : 'badge badge-danger'"
-                          th:text="${book.availableCopies + ' müsait / ' + book.totalCopies + ' toplam'}">1 / 1</span>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <div class="detail-grid">
+            <div class="detail-cover-box">
+                <img class="book-cover-img"
+                     th:src="${'https://covers.openlibrary.org/b/isbn/' + book.isbn + '-L.jpg?default=false'}"
+                     th:alt="${book.title}"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="book-cover-fallback" style="width:155px; height:220px;">
+                    <span class="book-cover-fallback-cat" th:text="${book.category}">Kategori</span>
+                    <span class="book-cover-fallback-title" style="font-size:0.95rem;" th:text="${book.title}">Kitap Adı</span>
+                    <span class="book-cover-fallback-cat" th:text="${book.author}">Yazar</span>
+                </div>
+            </div>
+
+            <div>
+                <h2>Kitap Bilgileri</h2>
+                <table>
+                    <tbody>
+                    <tr><th>ID</th><td th:text="${book.id}">1</td></tr>
+                    <tr><th>Başlık</th><td th:text="${book.title}">Başlık</td></tr>
+                    <tr><th>Yazar</th><td th:text="${book.author}">Yazar</td></tr>
+                    <tr><th>ISBN</th><td th:text="${book.isbn}">ISBN</td></tr>
+                    <tr><th>Kategori</th><td><span class="badge badge-neutral" th:text="${book.category}">Kategori</span></td></tr>
+                    <tr>
+                        <th>Raftaki Durum</th>
+                        <td>
+                            <span th:if="${book.availableCopies > 0}" class="badge badge-success"
+                                  th:text="${book.availableCopies + ' adet rafta (Toplam ' + book.totalCopies + ')'}">1 adet rafta</span>
+                            <span th:if="${book.availableCopies == 0}" class="badge badge-danger"
+                                  th:text="${'Tükendi (Toplam ' + book.totalCopies + ' kopya ödünçte)'}">Tükendi</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="detail-story-grid">
+        <div class="card" style="margin-bottom: 0;">
+            <h2>Kitap Hakkında</h2>
+            <p class="detail-desc"
+               th:text="${book.description != null ? book.description : 'Bu kitap için henüz özet açıklama eklenmemiş.'}">
+                Açıklama
+            </p>
+        </div>
+
+        <div class="card quote-card" style="margin-bottom: 0;">
+            <h2>Kitaptan Alıntı</h2>
+            <blockquote class="book-quote"
+                        th:text="${book.quote != null ? '“' + book.quote + '”' : 'Bu kitap için henüz öne çıkan bir alıntı eklenmemiş.'}">
+                “Alıntı”
+            </blockquote>
+            <div class="book-quote-author" th:text="${'— ' + book.author}">— Yazar</div>
+        </div>
     </section>
 </main>
 </body>

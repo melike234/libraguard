@@ -1,6 +1,6 @@
 # LibraGuard - Developer Documentation
 
-LibraGuard is a **Library Management System** built for the Software Verification and Validation (*Yazılım Doğrulama ve Geçerleme*) course to demonstrate an end-to-end **fail-fast dual CI/CD pipeline (GitHub Actions + Jenkins)**, **3-role RBAC**, **15 Thymeleaf web screens**, **73 automated tests**, **73 Clean Prompt specs**, and a **4-agent AI test suite** powered by free LLM APIs (Google Gemini / Groq) or local Ollama.
+LibraGuard is a **Library Management System** built for the Software Verification and Validation (*Yazılım Doğrulama ve Geçerleme*) course to demonstrate an end-to-end **fail-fast dual CI/CD pipeline (GitHub Actions + Jenkins)**, **3-role RBAC**, **17 Thymeleaf dark-mode web screens**, **86 automated tests**, **86 Clean Prompt specs**, and a **4-agent AI test suite** powered by free LLM APIs (Google Gemini / Groq) or local Ollama.
 
 Core stack: **Java 17**, **Spring Boot 3.4.3**, **Spring Security (BCrypt)**, **Spring Data JPA**, **H2 (dev/test)** & **PostgreSQL (`prod` profile)**, **Thymeleaf**, **Springdoc OpenAPI / Swagger**, **Spring Boot Actuator**, **JUnit 5 + Mockito + JaCoCo**, **Selenium 4.28.1 (Headless Chrome)**, **Python 3.12 (`requests`)**, and **Docker**.
 
@@ -14,7 +14,7 @@ Core stack: **Java 17**, **Spring Boot 3.4.3**, **Spring Security (BCrypt)**, **
 libraguard/
 ├── .github/
 │   ├── workflows/ci.yml              # GitHub Actions 5-stage fail-fast pipeline
-│   └── prompts/                      # 73 Clean Prompt .prompt.md specs + README.md
+│   └── prompts/                      # 86 Clean Prompt .prompt.md specs + README.md
 ├── ai-agent/                         # 4 Python AI test agents & requirements.txt
 ├── docs/
 │   └── jenkins-ngrok.md              # Jenkins recovery & ngrok webhook setup guide
@@ -24,15 +24,15 @@ libraguard/
 │   │   ├── controller/               # REST APIs + WebController + ExtendedWebController
 │   │   ├── dto/                      # Java record request/response DTOs
 │   │   ├── exception/                # GlobalExceptionHandler & typed exceptions
-│   │   ├── model/                    # Book, Member, Loan, LoanStatus, AppUser, Role
-│   │   ├── repository/               # Spring Data JPA repositories
-│   │   └── service/                  # Business rules, LibraryPolicy, AuthService
+│   │   ├── model/                    # Book, Member, Loan, Reservation, Feedback, AppUser, Role
+│   │   ├── repository/               # Spring Data JPA repositories (6 repositories)
+│   │   └── service/                  # Business rules, LibraryPolicy, Reservation, Feedback, AdminAnalytics
 │   ├── main/resources/
-│   │   ├── static/css/style.css      # Shared responsive UI stylesheet
-│   │   ├── templates/                # 15 Thymeleaf screens + fragments/layout.html
+│   │   ├── static/css/style.css      # Dark-mode responsive UI stylesheet + collapsible sidebar
+│   │   ├── templates/                # 17 Thymeleaf screens + fragments/layout.html
 │   │   ├── application.properties    # Default H2 + Actuator + demo seed toggle
 │   │   └── application-prod.properties # PostgreSQL production profile
-│   └── test/java/com/libraguard/     # 15 test classes (unit, integration, web, e2e, ai)
+│   └── test/java/com/libraguard/     # 18 test classes (unit, integration, web, e2e, ai)
 ├── DeveloperDocs.md                  # This authoritative engineering reference
 ├── Dockerfile                        # Multi-stage Maven build -> Temurin 17 JRE runtime
 ├── Jenkinsfile                       # Declarative 6-stage fail-fast Jenkins pipeline
@@ -46,12 +46,15 @@ libraguard/
 |---|---|---|
 | **[`LibraGuardApplication.java`](src/main/java/com/libraguard/LibraGuardApplication.java#L7)** | Spring Boot entry point | **[`LibraGuardApplication`](src/main/java/com/libraguard/LibraGuardApplication.java#L7)** |
 | **[`SecurityConfig.java`](src/main/java/com/libraguard/config/SecurityConfig.java#L26)** | Dual filter chain: JSON `401/403` for `/api/**`, form login + `403` page for web | **[`SecurityConfig`](src/main/java/com/libraguard/config/SecurityConfig.java#L26)** |
-| **[`DataInitializer.java`](src/main/java/com/libraguard/config/DataInitializer.java#L19)** | Seeds 3 demo accounts (`admin`, `librarian`, `member`), books & members when enabled | **[`DataInitializer`](src/main/java/com/libraguard/config/DataInitializer.java#L19)** |
+| **[`DataInitializer.java`](src/main/java/com/libraguard/config/DataInitializer.java#L24)** | Seeds 7 demo accounts, 50 books (with descriptions/quotes), realistic loans/fines, reservations & feedbacks | **[`DataInitializer`](src/main/java/com/libraguard/config/DataInitializer.java#L24)** |
 | **[`OpenApiConfig.java`](src/main/java/com/libraguard/config/OpenApiConfig.java#L9)** | Configures Swagger UI metadata (`/swagger-ui.html`, `/v3/api-docs`) | **[`OpenApiConfig`](src/main/java/com/libraguard/config/OpenApiConfig.java#L9)** |
 | **[`LibraryPolicy.java`](src/main/java/com/libraguard/service/LibraryPolicy.java#L6)** | Pure business constants & fine math (max 3 loans, 14 free days, 5 TL/day, 150 TL cap) | **[`LibraryPolicy`](src/main/java/com/libraguard/service/LibraryPolicy.java#L6)** |
 | **[`BookService.java`](src/main/java/com/libraguard/service/BookService.java#L18)** | ISBN 10/13 normalization & uniqueness, copy limits, delete guard for borrowed books | **[`BookService`](src/main/java/com/libraguard/service/BookService.java#L18)** |
 | **[`MemberService.java`](src/main/java/com/libraguard/service/MemberService.java#L17)** | Locale-safe email normalization, uniqueness, active/passive toggling | **[`MemberService`](src/main/java/com/libraguard/service/MemberService.java#L17)** |
-| **[`LoanService.java`](src/main/java/com/libraguard/service/LoanService.java#L22)** | Borrow/return rules, stock sync, overdue check, fine calculation | **[`LoanService`](src/main/java/com/libraguard/service/LoanService.java#L22)** |
+| **[`LoanService.java`](src/main/java/com/libraguard/service/LoanService.java#L22)** | Borrow/return rules, duplicate active borrow guard, stock sync, overdue check, fine calculation | **[`LoanService`](src/main/java/com/libraguard/service/LoanService.java#L22)** |
+| **[`ReservationService.java`](src/main/java/com/libraguard/service/ReservationService.java#L20)** | Book waiting-list reservations for depleted titles, duplicate/active-loan guards, cancellation | **[`ReservationService`](src/main/java/com/libraguard/service/ReservationService.java#L20)** |
+| **[`FeedbackService.java`](src/main/java/com/libraguard/service/FeedbackService.java#L18)** | Member complaints & suggestions, admin response/status workflow, topic & resolution-rate analytics | **[`FeedbackService`](src/main/java/com/libraguard/service/FeedbackService.java#L18)** |
+| **[`AdminAnalyticsService.java`](src/main/java/com/libraguard/service/AdminAnalyticsService.java#L16)** | Stock restock alerts for depleted/high-demand books, category & top-demanded book chart datasets | **[`AdminAnalyticsService`](src/main/java/com/libraguard/service/AdminAnalyticsService.java#L16)** |
 | **[`AuthService.java`](src/main/java/com/libraguard/service/AuthService.java#L20)** | User registration (`MEMBER`), BCrypt password change, admin role promotion | **[`AuthService`](src/main/java/com/libraguard/service/AuthService.java#L20)** |
 | **[`GlobalExceptionHandler.java`](src/main/java/com/libraguard/exception/GlobalExceptionHandler.java#L19)** | Maps validation, business, not-found, conflict/integrity, and auth errors to `ApiError` | **[`GlobalExceptionHandler`](src/main/java/com/libraguard/exception/GlobalExceptionHandler.java#L19)** |
 | **[`WebController.java`](src/main/java/com/libraguard/controller/WebController.java#L33)** | Core Thymeleaf views (`/login`, `/dashboard`, `/books`, `/members`, `/loans`) | **[`WebController`](src/main/java/com/libraguard/controller/WebController.java#L33)** |
@@ -133,9 +136,11 @@ python ai-agent/ai_performance_agent.py
 
 ### Schema or Data Model
 - **`users` ([`AppUser`](src/main/java/com/libraguard/model/AppUser.java#L16))**: `id`, `username` (unique), `full_name`, `email` (unique), `password_hash` (BCrypt, never serialized), `role` (`ADMIN` / `LIBRARIAN` / `MEMBER`), `created_at`.
-- **`books` ([`Book`](src/main/java/com/libraguard/model/Book.java#L12))**: `id`, `title`, `author`, `isbn` (unique, 10 or 13 digits), `category`, `total_copies`, `available_copies`.
+- **`books` ([`Book`](src/main/java/com/libraguard/model/Book.java#L12))**: `id`, `title`, `author`, `isbn` (unique, 10 or 13 digits), `category`, `total_copies`, `available_copies`, `description`, `quote`.
 - **`members` ([`Member`](src/main/java/com/libraguard/model/Member.java#L14))**: `id`, `full_name`, `email` (unique, case-insensitive), `active`, `created_at`.
 - **`loans` ([`Loan`](src/main/java/com/libraguard/model/Loan.java#L19))**: `id`, `book_id` (FK), `member_id` (FK), `borrow_date`, `due_date` (`+14d`), `return_date`, `status` (`ACTIVE` / `RETURNED`), `fine_amount` (TL).
+- **`reservations` ([`Reservation`](src/main/java/com/libraguard/model/Reservation.java#L19))**: `id`, `book_id` (FK), `member_id` (FK), `status` (`WAITING` / `FULFILLED` / `CANCELLED`), `created_at`.
+- **`feedbacks` ([`Feedback`](src/main/java/com/libraguard/model/Feedback.java#L16))**: `id`, `type` (`COMPLAINT` / `SUGGESTION`), `status` (`OPEN` / `IN_PROGRESS` / `RESOLVED`), `category`, `subject`, `message`, `user_name`, `user_email`, `admin_reply`, `created_at`, `updated_at`.
 
 ---
 

@@ -1,31 +1,132 @@
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <body>
-<nav th:fragment="navbar(activePage, currentUser)" class="navbar">
-    <a class="brand" th:href="@{/dashboard}">Libra<span>Guard</span></a>
-    <div class="nav-links">
-        <a th:href="@{/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active'">Ana Sayfa</a>
-        <a th:href="@{/books}" th:classappend="${activePage == 'books'} ? 'active'">Kitaplar</a>
-        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
-           th:href="@{/members}" th:classappend="${activePage == 'members'} ? 'active'">Üyeler</a>
-        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
-           th:href="@{/loans}" th:classappend="${activePage == 'loans'} ? 'active'">Ödünç</a>
-        <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
-           th:href="@{/loans/overdue}" th:classappend="${activePage == 'overdue'} ? 'active'">Gecikmiş</a>
-        <a th:if="${currentRole == 'MEMBER'}"
-           th:href="@{/my-loans}" th:classappend="${activePage == 'my-loans'} ? 'active'">Ödünçlerim</a>
-        <a th:if="${currentRole == 'ADMIN'}"
-           th:href="@{/admin/users}" th:classappend="${activePage == 'admin-users'} ? 'active'">Kullanıcılar</a>
-        <a th:if="${currentRole == 'ADMIN'}"
-           th:href="@{/admin/reports}" th:classappend="${activePage == 'admin-reports'} ? 'active'">Raporlar</a>
-        <a th:href="@{/profile}" th:classappend="${activePage == 'profile'} ? 'active'">Profil</a>
+<aside th:fragment="navbar(activePage, currentUser)" id="appSidebar" class="sidebar">
+    <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" title="Menüyü daralt / genişlet" aria-label="Menüyü daralt / genişlet">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+
+    <div class="sidebar-top">
+        <a class="brand" th:href="@{/dashboard}" title="LibraGuard">
+            <span class="brand-mark">L</span>
+            <span class="brand-text">Libra<span>Guard</span></span>
+        </a>
+
+        <a th:href="@{/profile}" class="user-chip" th:title="${currentFullName != null ? currentFullName : currentUser}">
+            <span class="user-avatar" th:text="${currentInitial != null ? currentInitial : 'U'}">A</span>
+            <span class="user-meta">
+                <span class="user-name" th:text="${currentFullName != null ? currentFullName : currentUser}">Ayşe Yılmaz</span>
+                <span class="role-pill" th:if="${currentRole != null and !currentRole.isEmpty()}"
+                      th:text="${(currentRoleLabel != null ? currentRoleLabel + ' · ' : '') + currentRole}">Üye · MEMBER</span>
+            </span>
+        </a>
+
+        <nav class="nav-links">
+            <div class="nav-section-label">Menü</div>
+            <a th:href="@{/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active'" title="Ana Sayfa">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="nav-label">Ana Sayfa</span>
+            </a>
+            <a th:href="@{/books}" th:classappend="${activePage == 'books'} ? 'active'" title="Kitaplar">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span class="nav-label">Kitaplar</span>
+            </a>
+            <a th:if="${currentRole == 'MEMBER'}" th:href="@{/my-loans}" th:classappend="${activePage == 'my-loans'} ? 'active'" title="Ödünçlerim">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="nav-label">Ödünçlerim</span>
+            </a>
+            <a th:if="${currentRole == 'MEMBER'}" th:href="@{/feedback}" th:classappend="${activePage == 'feedback'} ? 'active'" title="Şikayet &amp; Öneri">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span class="nav-label">Şikayet &amp; Öneri</span>
+            </a>
+
+            <th:block th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}">
+                <div class="nav-section-label">Kütüphane</div>
+                <a th:href="@{/members}" th:classappend="${activePage == 'members'} ? 'active'" title="Üyeler">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span class="nav-label">Üyeler</span>
+                </a>
+                <a th:href="@{/loans}" th:classappend="${activePage == 'loans'} ? 'active'" title="Ödünç &amp; İade">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    <span class="nav-label">Ödünç &amp; İade</span>
+                </a>
+                <a th:href="@{/loans/overdue}" th:classappend="${activePage == 'overdue'} ? 'active'" title="Gecikmişler">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span class="nav-label">Gecikmişler</span>
+                </a>
+            </th:block>
+
+            <th:block th:if="${currentRole == 'ADMIN'}">
+                <div class="nav-section-label">Yönetim</div>
+                <a th:href="@{/admin/reports}" th:classappend="${activePage == 'admin-reports'} ? 'active'" title="Analitik &amp; Grafikler">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span class="nav-label">Analitik &amp; Grafikler</span>
+                </a>
+                <a th:href="@{/admin/feedback}" th:classappend="${activePage == 'admin-feedback'} ? 'active'" title="Şikayet &amp; Öneri">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span class="nav-label">Şikayet &amp; Öneri</span>
+                </a>
+                <a th:href="@{/admin/users}" th:classappend="${activePage == 'admin-users'} ? 'active'" title="Kullanıcılar &amp; Roller">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span class="nav-label">Kullanıcılar &amp; Roller</span>
+                </a>
+            </th:block>
+        </nav>
     </div>
-    <div class="nav-user">
-        <span th:text="${currentUser + (currentRole != null and !currentRole.isEmpty() ? ' (' + currentRole + ')' : '')}">admin</span>
-        <form th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn-logout" style="background:none; cursor:pointer;">Çıkış</button>
+
+    <div class="sidebar-bottom">
+        <a th:href="@{/profile}" th:classappend="${activePage == 'profile'} ? 'active'" title="Profilim">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="nav-label">Profilim</span>
+        </a>
+        <a th:href="@{/swagger-ui.html}" target="_blank" title="API Dokümantasyonu">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span class="nav-label">API Docs</span>
+        </a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout" title="Çıkış Yap">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span class="nav-label">Çıkış Yap</span>
+            </button>
         </form>
     </div>
-</nav>
+
+    <script th:inline="javascript">
+        (function() {
+            try {
+                if (localStorage.getItem('libraguard_sidebar_collapsed') === '1') {
+                    document.getElementById('appSidebar')?.classList.add('collapsed');
+                }
+            } catch (e) {}
+
+            const activePage = /*[[${activePage}]]*/ '';
+            if (activePage !== 'dashboard') {
+                document.addEventListener('DOMContentLoaded', function() {
+                    const main = document.querySelector('main.container');
+                    if (!main || main.querySelector('.page-back-bar')) return;
+                    const bar = document.createElement('div');
+                    bar.className = 'page-back-bar';
+                    bar.innerHTML = '<button type="button" class="back-btn" onclick="goBackPage()">'
+                        + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>'
+                        + '<span>Geri</span></button>';
+                    main.insertBefore(bar, main.firstChild);
+                });
+            }
+        })();
+        function goBackPage() {
+            if (document.referrer && document.referrer.indexOf(window.location.origin) === 0 && window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = '/dashboard';
+            }
+        }
+        function toggleSidebar() {
+            const el = document.getElementById('appSidebar');
+            if (!el) return;
+            const collapsed = el.classList.toggle('collapsed');
+            try { localStorage.setItem('libraguard_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+        }
+    </script>
+</aside>
 </body>
 </html>

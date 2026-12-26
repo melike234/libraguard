@@ -16,7 +16,7 @@
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
-    <form th:action="@{/login}" method="post">
+    <form id="loginForm" th:action="@{/login}" method="post">
         <div class="form-group" style="margin-bottom: 14px;">
             <label for="username">Kullanıcı Adı</label>
             <input id="username" name="username" type="text" placeholder="admin" required autofocus>
@@ -28,11 +28,50 @@
         <button type="submit" class="btn btn-primary" style="width: 100%;">Giriş Yap</button>
     </form>
 
-    <div class="login-hint">
-        <strong>Demo Hesaplar</strong> (Şifre: <code>libraguard</code>)<br>
-        ADMIN: <code>admin</code> • LIBRARIAN: <code>librarian</code> • MEMBER: <code>member</code><br>
-        <a th:href="@{/register}">Yeni üye hesabı oluştur</a>
+    <details class="quick-login-accordion">
+        <summary>Hızlı Test Girişi (3 Rol • 7 Hesap)</summary>
+        <div class="quick-login-list">
+            <button type="button" class="quick-login-item" onclick="quickLogin('admin', 'libraguard')">
+                <div><span class="badge badge-danger">ADMIN</span> <strong>admin</strong> · Sistem Yöneticisi</div>
+                <span class="quick-login-cta">Giriş →</span>
+            </button>
+            <button type="button" class="quick-login-item" onclick="quickLogin('librarian', 'libraguard')">
+                <div><span class="badge badge-warning">LIBRARIAN</span> <strong>librarian</strong> · Kütüphaneci</div>
+                <span class="quick-login-cta">Giriş →</span>
+            </button>
+            <button type="button" class="quick-login-item" onclick="quickLogin('member', 'libraguard')">
+                <div><span class="badge badge-success">MEMBER</span> <strong>member</strong> · Ayşe Yılmaz</div>
+                <span class="quick-login-cta">Giriş →</span>
+            </button>
+            <button type="button" class="quick-login-item" onclick="quickLogin('member2', 'libraguard')">
+                <div><span class="badge badge-success">MEMBER</span> <strong>member2</strong> · Mehmet Kaya</div>
+                <span class="quick-login-cta">Giriş →</span>
+            </button>
+            <button type="button" class="quick-login-item" onclick="quickLogin('member3', 'libraguard')">
+                <div><span class="badge badge-success">MEMBER</span> <strong>member3</strong> · Zeynep Demir</div>
+                <span class="quick-login-cta">Giriş →</span>
+            </button>
+            <button type="button" class="quick-login-item" onclick="quickLogin('member4', 'libraguard')">
+                <div><span class="badge badge-neutral">MEMBER</span> <strong>member4</strong> · Can Öztürk (Pasif)</div>
+                <span class="quick-login-cta">Giriş →</span>
+            </button>
+            <button type="button" class="quick-login-item" onclick="quickLogin('member5', 'libraguard')">
+                <div><span class="badge badge-success">MEMBER</span> <strong>member5</strong> · Elif Şahin</div>
+                <span class="quick-login-cta">Giriş →</span>
+            </button>
+        </div>
+    </details>
+
+    <div style="margin-top: 14px; text-align: center; font-size: 0.85rem; color: var(--muted);">
+        Hesabın yok mu? <a th:href="@{/register}">Yeni üye hesabı oluştur</a>
     </div>
 </div>
+<script>
+    function quickLogin(user, pass) {
+        document.getElementById('username').value = user;
+        document.getElementById('password').value = pass;
+        document.getElementById('loginForm').submit();
+    }
+</script>
 </body>
 </html>
