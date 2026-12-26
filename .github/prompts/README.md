@@ -1,6 +1,6 @@
 # Test prompt'ları
 
-Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**18 test sınıfı, 86 prompt**).
+Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**21 test sınıfı, 96 prompt**).
 
 ## Agent modunda kullanım
 
@@ -12,6 +12,16 @@ Dosya adı biçimi: `<NestedSınıf>_<testMetodu>.prompt.md`. Nested sınıfı o
 
 Bir testin beklenen davranışı değişirse önce prompt'u, sonra testi güncelle.
 
+## AiFunctionalAgentTest (3)
+
+AI Fonksiyonel Ajanı OpenAPI ve sınır/negatif API testleri
+
+| Prompt | Doğruladığı davranış |
+|---|---|
+| [openApiDocsExposeCoreEndpoints](AiFunctionalAgentTest/openApiDocsExposeCoreEndpoints.prompt.md) | `openApiDocsExposeCoreEndpoints` davranışını doğrula (open Api Docs Expose Core Endpoints). |
+| [negativeAndBoundaryBookInputsReturn400](AiFunctionalAgentTest/negativeAndBoundaryBookInputsReturn400.prompt.md) | `negativeAndBoundaryBookInputsReturn400` davranışını doğrula (negative And Boundary Book Inputs Return400). |
+| [nonExistentEntitiesAndInvalidMemberEmailReturnExpectedErrors](AiFunctionalAgentTest/nonExistentEntitiesAndInvalidMemberEmailReturnExpectedErrors.prompt.md) | `nonExistentEntitiesAndInvalidMemberEmailReturnExpectedErrors` davranışını doğrula (non Existent Entities And Invalid Member Email Return Expected Errors). |
+
 ## AiGeneratedGapTest (2)
 
 AI Agent tarafından JaCoCo gap analiziyle üretilen testler
@@ -20,6 +30,25 @@ AI Agent tarafından JaCoCo gap analiziyle üretilen testler
 |---|---|
 | [policyFineBoundaryAroundDayFourteenAndThirty](AiGeneratedGapTest/policyFineBoundaryAroundDayFourteenAndThirty.prompt.md) | `policyFineBoundaryAroundDayFourteenAndThirty` davranışını doğrula (policy Fine Boundary Around Day Fourteen And Thirty). |
 | [policyOverdueBoundaryHandlesBeforeOnAndAfterDueDate](AiGeneratedGapTest/policyOverdueBoundaryHandlesBeforeOnAndAfterDueDate.prompt.md) | `policyOverdueBoundaryHandlesBeforeOnAndAfterDueDate` davranışını doğrula (policy Overdue Boundary Handles Before On And After Due Date). |
+
+## AiPerformanceAgentTest (2)
+
+AI Performans & Eşzamanlılık Ajanı (SLA ve 409 Conflict) testleri
+
+| Prompt | Doğruladığı davranış |
+|---|---|
+| [burstBookListRequestsStayWithinLatencySla](AiPerformanceAgentTest/burstBookListRequestsStayWithinLatencySla.prompt.md) | `burstBookListRequestsStayWithinLatencySla` davranışını doğrula (burst Book List Requests Stay Within Latency Sla). |
+| [duplicateIsbnReturns409ConflictInsteadOf500](AiPerformanceAgentTest/duplicateIsbnReturns409ConflictInsteadOf500.prompt.md) | `duplicateIsbnReturns409ConflictInsteadOf500` davranışını doğrula (duplicate Isbn Returns409 Conflict Instead Of500). |
+
+## AiSecurityAgentTest (3)
+
+AI Güvenlik Ajanı (401/403, SQLi, veri sızıntısı) testleri
+
+| Prompt | Doğruladığı davranış |
+|---|---|
+| [unauthenticatedApiRequestIsRejectedWith401](AiSecurityAgentTest/unauthenticatedApiRequestIsRejectedWith401.prompt.md) | `unauthenticatedApiRequestIsRejectedWith401` davranışını doğrula (unauthenticated Api Request Is Rejected With401). |
+| [memberCannotEscalateToAdminUsersEndpoint](AiSecurityAgentTest/memberCannotEscalateToAdminUsersEndpoint.prompt.md) | `memberCannotEscalateToAdminUsersEndpoint` davranışını doğrula (member Cannot Escalate To Admin Users Endpoint). |
+| [sqlInjectionQueryDoesNotCauseServerErrorAndPasswordHashNeverLeaks](AiSecurityAgentTest/sqlInjectionQueryDoesNotCauseServerErrorAndPasswordHashNeverLeaks.prompt.md) | `sqlInjectionQueryDoesNotCauseServerErrorAndPasswordHashNeverLeaks` davranışını doğrula (sql Injection Query Does Not Cause Server Error And Password Hash Never Leaks). |
 
 ## AuthAndRbacControllerTest (6)
 
@@ -87,7 +116,7 @@ Temel Thymeleaf web sayfaları ve oturum testleri
 | [authenticatedAdminCanRenderMainPages](WebControllerTest/authenticatedAdminCanRenderMainPages.prompt.md) | `authenticatedAdminCanRenderMainPages` davranışını doğrula (authenticated Admin Can Render Main Pages). |
 | [memberGetsForbiddenOnMembersAndLoansWebPages](WebControllerTest/memberGetsForbiddenOnMembersAndLoansWebPages.prompt.md) | `memberGetsForbiddenOnMembersAndLoansWebPages` davranışını doğrula (member Gets Forbidden On Members And Loans Web Pages). |
 
-## LibraGuardE2ETest (7)
+## LibraGuardE2ETest (9)
 
 Selenium Headless Chrome E2E testleri (`@Tag("e2e")`)
 
@@ -100,6 +129,8 @@ Selenium Headless Chrome E2E testleri (`@Tag("e2e")`)
 | [adminCanViewUsersAndReportsAndProfilePages](LibraGuardE2ETest/adminCanViewUsersAndReportsAndProfilePages.prompt.md) | `adminCanViewUsersAndReportsAndProfilePages` davranışını doğrula (admin Can View Users And Reports And Profile Pages). |
 | [userCanAddBookMemberBorrowAndReturnThroughBrowser](LibraGuardE2ETest/userCanAddBookMemberBorrowAndReturnThroughBrowser.prompt.md) | `userCanAddBookMemberBorrowAndReturnThroughBrowser` davranışını doğrula (user Can Add Book Member Borrow And Return Through Browser). |
 | [logoutRedirectsToLoginPage](LibraGuardE2ETest/logoutRedirectsToLoginPage.prompt.md) | `logoutRedirectsToLoginPage` davranışını doğrula (logout Redirects To Login Page). |
+| [memberFeedbackCanBeSubmittedAndAnsweredByAdminInBrowser](LibraGuardE2ETest/memberFeedbackCanBeSubmittedAndAnsweredByAdminInBrowser.prompt.md) | `memberFeedbackCanBeSubmittedAndAnsweredByAdminInBrowser` davranışını doğrula (member Feedback Can Be Submitted And Answered By Admin In Browser). |
+| [sidebarCollapseBackButtonAndBooksViewToggleWorkActively](LibraGuardE2ETest/sidebarCollapseBackButtonAndBooksViewToggleWorkActively.prompt.md) | `sidebarCollapseBackButtonAndBooksViewToggleWorkActively` davranışını doğrula (sidebar Collapse Back Button And Books View Toggle Work Actively). |
 
 ## LibraryFlowIntegrationTest (3)
 

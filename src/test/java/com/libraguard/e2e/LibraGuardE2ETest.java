@@ -1,8 +1,10 @@
 package com.libraguard.e2e;
 
 import com.libraguard.model.AppUser;
+import com.libraguard.model.Book;
 import com.libraguard.model.Role;
 import com.libraguard.repository.AppUserRepository;
+import com.libraguard.repository.BookRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -41,6 +43,9 @@ class LibraGuardE2ETest {
 
     @Autowired
     private AppUserRepository userRepository;
+
+    @Autowired
+    private BookRepository bookRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -251,5 +256,63 @@ class LibraGuardE2ETest {
         driver.findElement(By.cssSelector("form[action$='/logout'] button[type='submit']")).click();
         wait.until(ExpectedConditions.urlContains("/login?logout"));
         assertThat(driver.getPageSource()).contains("Çıkış yapıldı");
+    }
+
+    @Test
+    void memberFeedbackCanBeSubmittedAndAnsweredByAdminInBrowser() {
+        String uniq = String.valueOf(System.currentTimeMillis()).substring(7);
+        String subject = "E2E Sikayet " + uniq;
+
+        // 1. Uye sikayet gonderir
+        loginAs("member", "libraguard");
+        driver.get(baseUrl() + "/feedback");
+        new Select(driver.findElement(By.id("type"))).selectByValue("COMPLAINT");
+        driver.findElement(By.id("subject")).sendKeys(subject);
+        driver.findElement(By.id("message")).sendKeys("Selenium uzerinden gonderilen test sikayeti.");
+        driver.findElement(By.cssSelector("form.feedback-form button[type='submit']")).click();
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".alert-success")));
+        assertThat(driver.getPageSource()).contains(subject);
+
+        // 2. Uye cikis yapar, Admin giris yapip yanitlar
+        driver.findElement(By.cssSelector("form[action$='/logout'] button[type='submit']")).click();
+        wait.until(ExpectedConditions.urlContains("/login"));
+
+        loginAs("admin", "libraguard");
+        driver.get(baseUrl() + "/admin/feedback?tab=complaints");
+        assertThat(driver.getPageSource()).contains(subject);
+
+        WebElement replyInput = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input.respond-input")));
+        replyInput.clear();
+        replyInput.sendKeys("Admin E2E yaniti " + uniq);
+        driver.findElement(By.cssSelector("form.admin-respond-form button[type='submit']")).click();
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".alert-success")));
+        assertThat(driver.getPageSource()).contains("Admin E2E yaniti " + uniq);
+    }
+
+    @Test
+    void sidebarCollapseBackButtonAndBooksViewToggleWorkActively() {
+        if (bookRepository.count() == 0) {
+            bookRepository.save(new Book("E2E Gorunum Kitabi", "Test Yazar", "9780132350884", "Yazılım", 3, 3));
+        }
+        loginAs("admin", "libraguard");
+
+        // 1. Sol menu daraltma butonu calisir
+        WebElement sidebar = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("appSidebar")));
+        assertThat(sidebar.getAttribute("class")).doesNotContain("collapsed");
+        driver.findElement(By.cssSelector(".sidebar-toggle")).click();
+        assertThat(sidebar.getAttribute("class")).contains("collapsed");
+
+        // 2. Kitaplar sayfasinda Kart / Liste gorunum gecisi ve Geri butonu calisir
+        driver.get(baseUrl() + "/books");
+        WebElement backBtn = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".back-btn")));
+        assertThat(backBtn.isDisplayed()).isTrue();
+
+        driver.findElement(By.id("btnListView")).click();
+        assertThat(driver.findElement(By.id("booksListView")).isDisplayed()).isTrue();
+
+        driver.findElement(By.id("btnGridView")).click();
+        assertThat(driver.findElement(By.id("booksGridView")).isDisplayed()).isTrue();
     }
 }
