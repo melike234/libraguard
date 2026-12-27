@@ -13,6 +13,7 @@
 <main class="container">
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+    <div th:replace="~{fragments/layout :: passiveBanner('/dashboard')}"></div>
 
     <!-- MEMBER GORUNUMU -->
     <th:block th:if="${currentRole == 'MEMBER'}">
@@ -195,11 +196,12 @@
                             <span th:text="${'Toplam: ' + alert.totalCopies + ' · Rafta: ' + alert.availableCopies + ' · Toplam Ödünç: ' + alert.loanCount}">Stok</span>
                         </div>
                     </div>
-                    <form th:action="@{/admin/books/{id}/restock(id=${alert.bookId})}" method="post" class="inline-form">
-                        <input type="hidden" name="addCopies" th:value="${alert.recommendedAdd}">
+                    <form th:action="@{/admin/books/{id}/restock(id=${alert.bookId})}" method="post"
+                          class="inline-form" style="display:flex; align-items:center; gap:8px;">
                         <input type="hidden" name="redirectTo" value="/dashboard">
-                        <button type="submit" class="btn btn-primary btn-sm"
-                                th:text="${'+' + alert.recommendedAdd + ' Kopya Ekle'}">+2 Kopya Ekle</button>
+                        <input type="number" name="addCopies" min="1" max="50" required
+                               placeholder="Adet" style="width:84px; padding:7px 10px;">
+                        <button type="submit" class="btn btn-primary btn-sm">Stok Ekle</button>
                     </form>
                 </div>
             </div>

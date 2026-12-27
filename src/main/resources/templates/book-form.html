@@ -42,6 +42,18 @@
                 <input id="totalCopies" name="totalCopies" type="number" min="1" required
                        th:value="${book != null ? book.totalCopies : 1}">
             </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="description">Kitap Hakkında (İsteğe Bağlı)</label>
+                <textarea id="description" name="description" rows="2" maxlength="1000"
+                          placeholder="Kitabın kısa özeti..."
+                          th:text="${book != null and book.description != null ? book.description : ''}"></textarea>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="quote">Kitaptan Alıntı (İsteğe Bağlı)</label>
+                <input id="quote" name="quote" type="text" maxlength="500"
+                       placeholder="Öne çıkan bir alıntı..."
+                       th:value="${book != null and book.quote != null ? book.quote : ''}">
+            </div>
             <div>
                 <button type="submit" class="btn btn-primary" style="width: 100%;"
                         th:text="${book == null} ? 'Kaydet' : 'Güncelle'">Kaydet</button>

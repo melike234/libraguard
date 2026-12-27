@@ -134,6 +134,13 @@
                 <h3 class="feedback-subject" th:text="${fb.subject}">Başlık</h3>
                 <p class="feedback-body" th:text="${fb.message}">Mesaj</p>
 
+                <div th:if="${fb.category == 'Üyelik Aktivasyonu' and fb.status.name() != 'RESOLVED'}" style="margin-bottom: 10px;">
+                    <form th:action="@{/admin/feedback/{id}/activate-member(id=${fb.id})}" method="post" style="display:inline;">
+                        <input type="hidden" name="tab" th:value="${activeTab}">
+                        <button type="submit" class="btn btn-success btn-sm">Üyeyi Aktif Et &amp; Onayla</button>
+                    </form>
+                </div>
+
                 <form th:action="@{/admin/feedback/{id}/respond(id=${fb.id})}" method="post" class="admin-respond-form">
                     <input type="hidden" name="tab" th:value="${activeTab}">
                     <div class="respond-row">

@@ -57,17 +57,23 @@ public class AdminAnalyticsService {
         }
 
         return books.stream()
-                .filter(b -> b.availableCopies() == 0
-                        || waitingCounts.getOrDefault(b.id(), 0L) > 0
-                        || (b.availableCopies() <= 1 && loanCounts.getOrDefault(b.id(), 0L) >= 1))
+                .filter(b -> {
+                    long wc = waitingCounts.getOrDefault(b.id(), 0L);
+                    long lc = loanCounts.getOrDefault(b.id(), 0L);
+                    return b.availableCopies() == 0
+                            || (wc > 0 && b.availableCopies() < wc)
+                            || (b.availableCopies() == 1 && lc >= 1);
+                })
                 .map(b -> {
                     long lc = loanCounts.getOrDefault(b.id(), 0L);
                     long wc = waitingCounts.getOrDefault(b.id(), 0L);
-                    int add = (int) Math.max(2, wc + 1);
+                    int add = (int) Math.max(1, wc - b.availableCopies() + 1);
                     String reason = b.availableCopies() == 0 && wc > 0
                             ? "Stok tükendi · " + wc + " üye sırada bekliyor"
                             : b.availableCopies() == 0
                             ? "Rafta kopya kalmadı · yüksek talep"
+                            : wc > b.availableCopies()
+                            ? "Sırada " + wc + " üye var · rafta " + b.availableCopies() + " adet"
                             : "Kritik stok (1 adet kaldı)";
                     return new StockAlert(
                             b.id(), b.title(), b.author(), b.category(),

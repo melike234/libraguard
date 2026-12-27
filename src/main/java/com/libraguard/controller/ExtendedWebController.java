@@ -92,6 +92,20 @@ public class ExtendedWebController {
     public String bookDetail(@PathVariable Long id, Authentication auth, Model model) {
         populateUser(model, auth, "books");
         model.addAttribute("book", bookService.getBookById(id));
+        boolean alreadyBorrowed = false;
+        boolean alreadyReserved = false;
+        if (auth != null) {
+            try {
+                UserResponse me = authService.getByUsername(auth.getName());
+                alreadyBorrowed = loanService.listLoansByMemberEmail(me.email()).stream()
+                        .anyMatch(l -> l.bookId().equals(id) && l.status() == com.libraguard.model.LoanStatus.ACTIVE);
+                alreadyReserved = reservationService.listByMemberEmail(me.email()).stream()
+                        .anyMatch(r -> r.bookId().equals(id) && r.status() == com.libraguard.model.ReservationStatus.WAITING);
+            } catch (ResourceNotFoundException ignored) {
+            }
+        }
+        model.addAttribute("alreadyBorrowed", alreadyBorrowed);
+        model.addAttribute("alreadyReserved", alreadyReserved);
         return "book-detail";
     }
 
@@ -117,10 +131,12 @@ public class ExtendedWebController {
             @RequestParam String isbn,
             @RequestParam String category,
             @RequestParam Integer totalCopies,
+            @RequestParam(required = false) String description,
+            @RequestParam(required = false) String quote,
             RedirectAttributes redirectAttributes
     ) {
         try {
-            bookService.updateBook(id, new BookRequest(title, author, isbn, category, totalCopies, null));
+            bookService.updateBook(id, new BookRequest(title, author, isbn, category, totalCopies, null, description, quote));
             redirectAttributes.addFlashAttribute("successMessage", "Kitap bilgileri güncellendi.");
             return "redirect:/books/" + id;
         } catch (BusinessRuleException | DuplicateResourceException | ResourceNotFoundException ex) {
@@ -153,11 +169,16 @@ public class ExtendedWebController {
     public String myLoansPage(Authentication auth, Model model) {
         UserResponse user = authService.getByUsername(auth.getName());
         List<LoanResponse> loans = loanService.listLoansByMemberEmail(user.email());
+        var reservations = reservationService.listByMemberEmail(user.email());
+        long waitingReservationCount = reservations.stream()
+                .filter(r -> r.status() == com.libraguard.model.ReservationStatus.WAITING)
+                .count();
         int totalFine = loans.stream().mapToInt(LoanResponse::fineAmount).sum();
 
         populateUser(model, auth, "my-loans");
         model.addAttribute("loans", loans);
-        model.addAttribute("reservations", reservationService.listByMemberEmail(user.email()));
+        model.addAttribute("reservations", reservations);
+        model.addAttribute("waitingReservationCount", waitingReservationCount);
         model.addAttribute("totalFine", totalFine);
         return "my-loans";
     }
@@ -172,6 +193,7 @@ public class ExtendedWebController {
             UserResponse user = authService.getByUsername(auth.getName());
             Member member = memberService.findOrCreateByEmail(user.fullName(), user.email());
             LoanResponse loan = loanService.borrowBook(new BorrowRequest(id, member.getId(), LocalDate.now()));
+            reservationService.completeWaitingReservationIfPresent(id, member.getId());
             redirectAttributes.addFlashAttribute(
                     "successMessage",
                     "Kitap ödünç alındı! Son teslim tarihi: " + loan.dueDate()
@@ -245,6 +267,65 @@ public class ExtendedWebController {
         return "redirect:/profile";
     }
 
+    @PostMapping("/profile/request-activation")
+    public String requestActivation(
+            Authentication auth,
+            @RequestParam(defaultValue = "/dashboard") String redirectTo,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            UserResponse me = authService.getByUsername(auth.getName());
+            boolean alreadyOpen = feedbackService.listByUserEmail(me.email()).stream()
+                    .anyMatch(f -> GlobalModelAttributes.ACTIVATION_CATEGORY.equals(f.getCategory())
+                            && f.getStatus() != FeedbackStatus.RESOLVED);
+            if (alreadyOpen) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Zaten bekleyen bir aktiflik talebiniz var.");
+            } else {
+                feedbackService.create(
+                        FeedbackType.SUGGESTION,
+                        GlobalModelAttributes.ACTIVATION_CATEGORY,
+                        "Üyelik yeniden aktifleştirme talebi (" + me.fullName() + ")",
+                        "Pasif durumdaki üyeliğimin tekrar aktif hale getirilmesini talep ediyorum.",
+                        me.fullName(),
+                        me.email()
+                );
+                redirectAttributes.addFlashAttribute(
+                        "successMessage",
+                        "Aktiflik talebiniz yöneticiye iletildi. Onaylandığında tekrar kitap ödünç alabilirsiniz."
+                );
+            }
+        } catch (BusinessRuleException | ResourceNotFoundException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        String safeTarget = ("/profile".equals(redirectTo) || "/books".equals(redirectTo) || "/dashboard".equals(redirectTo))
+                ? redirectTo : "/dashboard";
+        return "redirect:" + safeTarget;
+    }
+
+    @PostMapping("/admin/feedback/{id}/activate-member")
+    public String adminActivateMemberFromFeedback(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "all") String tab,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            var fb = feedbackService.listAll().stream()
+                    .filter(f -> f.getId().equals(id))
+                    .findFirst()
+                    .orElseThrow(() -> new ResourceNotFoundException("Bildirim bulunamadı: " + id));
+            Member member = memberService.findOrCreateByEmail(fb.getUserName(), fb.getUserEmail());
+            memberService.updateMemberStatus(member.getId(), true);
+            feedbackService.respond(id, FeedbackStatus.RESOLVED,
+                    "Üyeliğiniz yönetici tarafından aktif hale getirildi. Artık kitap ödünç alabilirsiniz.");
+            redirectAttributes.addFlashAttribute("successMessage",
+                    member.getFullName() + " aktif hale getirildi ve talebi çözüldü olarak işaretlendi.");
+        } catch (BusinessRuleException | ResourceNotFoundException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        String safeTab = ("complaints".equals(tab) || "suggestions".equals(tab)) ? tab : "all";
+        return "redirect:/admin/feedback?tab=" + safeTab;
+    }
+
     @GetMapping("/admin/users")
     public String adminUsersPage(Authentication auth, Model model) {
         populateUser(model, auth, "admin-users");
@@ -257,9 +338,17 @@ public class ExtendedWebController {
     public String adminChangeRole(
             @PathVariable Long id,
             @RequestParam Role role,
+            Authentication auth,
             RedirectAttributes redirectAttributes
     ) {
         try {
+            if (auth != null) {
+                UserResponse me = authService.getByUsername(auth.getName());
+                if (me.id().equals(id) && role != Role.ADMIN) {
+                    redirectAttributes.addFlashAttribute("errorMessage", "Kendi yönetici (ADMIN) yetkinizi kaldıramazsınız.");
+                    return "redirect:/admin/users";
+                }
+            }
             authService.changeRole(id, role);
             redirectAttributes.addFlashAttribute("successMessage", "Kullanıcı rolü güncellendi.");
         } catch (ResourceNotFoundException ex) {

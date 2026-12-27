@@ -19,6 +19,7 @@
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+    <div th:replace="~{fragments/layout :: passiveBanner('/books')}"></div>
 
     <section class="card" th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}">
         <h2>Yeni Kitap Ekle</h2>

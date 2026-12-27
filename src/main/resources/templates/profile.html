@@ -19,6 +19,7 @@
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+    <div th:replace="~{fragments/layout :: passiveBanner('/profile')}"></div>
 
     <section class="card">
         <h2>Hesap Bilgileri</h2>
@@ -28,6 +29,13 @@
             <tr><th>Ad Soyad</th><td th:text="${user.fullName}">Admin</td></tr>
             <tr><th>E-posta</th><td th:text="${user.email}">admin@libraguard.local</td></tr>
             <tr><th>Rol</th><td><span class="badge badge-neutral" th:text="${user.role}">ADMIN</span></td></tr>
+            <tr th:if="${currentRole == 'MEMBER'}">
+                <th>Üyelik Durumu</th>
+                <td>
+                    <span th:if="${currentMemberPassive == null or !currentMemberPassive}" class="badge badge-success">Aktif</span>
+                    <span th:if="${currentMemberPassive != null and currentMemberPassive}" class="badge badge-danger">Pasif (Ödünç Alma Kapalı)</span>
+                </td>
+            </tr>
             </tbody>
         </table>
     </section>

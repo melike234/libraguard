@@ -16,14 +16,18 @@
             <p class="page-subtitle" th:text="${book.author}">Yazar</p>
         </div>
         <div class="quick-actions">
-            <form th:if="${currentRole == 'MEMBER' and book.availableCopies > 0}"
-                  th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-primary">Ödünç Al</button>
-            </form>
-            <form th:if="${currentRole == 'MEMBER' and book.availableCopies == 0}"
-                  th:action="@{/books/{id}/reserve(id=${book.id})}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-warning">Rezerve Et</button>
-            </form>
+            <th:block th:if="${currentRole == 'MEMBER'}">
+                <span th:if="${alreadyBorrowed != null and alreadyBorrowed}" class="badge badge-success" style="padding:8px 14px;">Bu Kitap Sende</span>
+                <span th:if="${(alreadyBorrowed == null or !alreadyBorrowed) and alreadyReserved != null and alreadyReserved}" class="badge badge-warning" style="padding:8px 14px;">Sıradasın</span>
+                <form th:if="${(alreadyBorrowed == null or !alreadyBorrowed) and book.availableCopies > 0}"
+                      th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-primary">Ödünç Al</button>
+                </form>
+                <form th:if="${(alreadyBorrowed == null or !alreadyBorrowed) and (alreadyReserved == null or !alreadyReserved) and book.availableCopies == 0}"
+                      th:action="@{/books/{id}/reserve(id=${book.id})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-warning">Rezerve Et</button>
+                </form>
+            </th:block>
             <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
                th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-primary">Düzenle</a>
         </div>
@@ -31,6 +35,7 @@
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+    <div th:replace="~{fragments/layout :: passiveBanner('/books')}"></div>
 
     <section class="card">
         <div class="detail-grid">

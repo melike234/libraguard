@@ -88,4 +88,14 @@ public class ReservationService {
         reservation.setStatus(ReservationStatus.CANCELLED);
         return ReservationResponse.from(reservationRepository.save(reservation));
     }
+
+    @Transactional
+    public void completeWaitingReservationIfPresent(Long bookId, Long memberId) {
+        reservationRepository.findMatchingReservations(ReservationStatus.WAITING).stream()
+                .filter(r -> r.getBook().getId().equals(bookId) && r.getMember().getId().equals(memberId))
+                .forEach(r -> {
+                    r.setStatus(ReservationStatus.COMPLETED);
+                    reservationRepository.save(r);
+                });
+    }
 }
