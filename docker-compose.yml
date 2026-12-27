@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: libraguard-postgres
+    environment:
+      POSTGRES_DB: libraguard
+      POSTGRES_USER: ${DB_USERNAME:-libraguard}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-libraguard}
+    ports:
+      - "5432:5432"
+    volumes:
+      - libraguard_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-libraguard} -d libraguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: libraguard-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/libraguard
+      DB_USERNAME: ${DB_USERNAME:-libraguard}
+      DB_PASSWORD: ${DB_PASSWORD:-libraguard}
+    ports:
+      - "${SERVER_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  libraguard_pgdata:

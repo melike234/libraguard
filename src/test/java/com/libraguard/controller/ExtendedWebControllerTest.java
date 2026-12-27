@@ -2,13 +2,18 @@ package com.libraguard.controller;
 
 import com.libraguard.model.AppUser;
 import com.libraguard.model.Book;
+import com.libraguard.model.Feedback;
+import com.libraguard.model.FeedbackType;
 import com.libraguard.model.Loan;
 import com.libraguard.model.Member;
+import com.libraguard.model.Reservation;
 import com.libraguard.model.Role;
 import com.libraguard.repository.AppUserRepository;
 import com.libraguard.repository.BookRepository;
+import com.libraguard.repository.FeedbackRepository;
 import com.libraguard.repository.LoanRepository;
 import com.libraguard.repository.MemberRepository;
+import com.libraguard.repository.ReservationRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,21 +54,30 @@ class ExtendedWebControllerTest {
     private LoanRepository loanRepository;
 
     @Autowired
+    private ReservationRepository reservationRepository;
+
+    @Autowired
+    private FeedbackRepository feedbackRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private Book book;
     private Member member;
+    private AppUser adminUser;
     private AppUser memberUser;
 
     @BeforeEach
     void setUp() {
+        feedbackRepository.deleteAll();
+        reservationRepository.deleteAll();
         loanRepository.deleteAll();
         bookRepository.deleteAll();
         memberRepository.deleteAll();
         userRepository.deleteAll();
 
         String hash = passwordEncoder.encode("secret123");
-        userRepository.save(new AppUser("admin_w", "Admin Web", "admin_w@test.local", hash, Role.ADMIN));
+        adminUser = userRepository.save(new AppUser("admin_w", "Admin Web", "admin_w@test.local", hash, Role.ADMIN));
         userRepository.save(new AppUser("lib_w", "Lib Web", "lib_w@test.local", hash, Role.LIBRARIAN));
         memberUser = userRepository.save(new AppUser("mem_w", "Member Web", "mem_w@test.local", hash, Role.MEMBER));
 
@@ -74,6 +88,8 @@ class ExtendedWebControllerTest {
 
     @AfterEach
     void tearDown() {
+        feedbackRepository.deleteAll();
+        reservationRepository.deleteAll();
         loanRepository.deleteAll();
         bookRepository.deleteAll();
         memberRepository.deleteAll();
@@ -174,5 +190,97 @@ class ExtendedWebControllerTest {
                         .param("newPassword", "yeniSifre99"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"));
+    }
+
+    @Test
+    @WithMockUser(username = "mem_w", roles = "MEMBER")
+    void memberCanSubmitAndViewFeedback() throws Exception {
+        mockMvc.perform(get("/feedback"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Şikayet")));
+
+        mockMvc.perform(post("/feedback").with(csrf())
+                        .param("type", "COMPLAINT")
+                        .param("category", "Stok Yetersizliği")
+                        .param("subject", "Test Sikayet")
+                        .param("message", "Ek kopya gerekiyor"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/feedback"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin_w", roles = "ADMIN")
+    void adminCanViewAndRespondToFeedbackAndActivatePassiveMember() throws Exception {
+        member.setActive(false);
+        memberRepository.save(member);
+        Feedback fb = feedbackRepository.save(new Feedback(
+                FeedbackType.SUGGESTION,
+                GlobalModelAttributes.ACTIVATION_CATEGORY,
+                "Aktivasyon Talebi",
+                "Hesabimi aktiflestirin",
+                member.getFullName(),
+                member.getEmail()
+        ));
+
+        mockMvc.perform(get("/admin/feedback").param("tab", "all"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Aktivasyon Talebi")));
+
+        mockMvc.perform(post("/admin/feedback/" + fb.getId() + "/respond").with(csrf())
+                        .param("status", "IN_PROGRESS")
+                        .param("adminReply", "Inceleniyor")
+                        .param("tab", "suggestions"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/feedback?tab=suggestions"));
+
+        mockMvc.perform(post("/admin/feedback/" + fb.getId() + "/activate-member").with(csrf())
+                        .param("tab", "all"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/feedback?tab=all"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin_w", roles = "ADMIN")
+    void adminCanRestockBookAndCannotDemoteOwnRole() throws Exception {
+        mockMvc.perform(post("/admin/books/" + book.getId() + "/restock").with(csrf())
+                        .param("addCopies", "4")
+                        .param("redirectTo", "/admin/reports"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/reports"));
+
+        mockMvc.perform(post("/admin/users/" + adminUser.getId() + "/role").with(csrf())
+                        .param("role", "MEMBER"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/users"));
+    }
+
+    @Test
+    @WithMockUser(username = "mem_w", roles = "MEMBER")
+    void memberCanRequestActivationAndReserveAndCancelDepletedBook() throws Exception {
+        mockMvc.perform(post("/profile/request-activation").with(csrf())
+                        .param("redirectTo", "/profile"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/profile"));
+
+        Book depleted = bookRepository.save(new Book("Tukenen", "Yazar", "9782222222222", "Roman", 1, 0));
+        mockMvc.perform(post("/books/" + depleted.getId() + "/reserve").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/books"));
+
+        Reservation res = reservationRepository.findAll().get(0);
+        mockMvc.perform(post("/reservations/" + res.getId() + "/cancel").with(csrf())
+                        .param("redirectTo", "/my-loans"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-loans"));
+    }
+
+    @Test
+    @WithMockUser(username = "mem_w", roles = "MEMBER")
+    void memberSelfBorrowRedirectsToBooks() throws Exception {
+        loanRepository.deleteAll();
+        Book fresh = bookRepository.save(new Book("Yeni Kitap", "Yazar", "9783333333333", "Bilim", 2, 2));
+        mockMvc.perform(post("/books/" + fresh.getId() + "/borrow").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/books"));
     }
 }

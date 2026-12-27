@@ -1,6 +1,6 @@
 # Test prompt'ları
 
-Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**21 test sınıfı, 96 prompt**).
+Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**21 test sınıfı, 101 prompt**).
 
 ## Agent modunda kullanım
 
@@ -73,7 +73,7 @@ AI Güvenlik Ajanı (401/403, SQLi, veri sızıntısı) testleri
 | [returnsConflictOnDuplicateIsbnAndBadRequestOnInvalidPayload](BookControllerTest/returnsConflictOnDuplicateIsbnAndBadRequestOnInvalidPayload.prompt.md) | `returnsConflictOnDuplicateIsbnAndBadRequestOnInvalidPayload` davranışını doğrula (returns Conflict On Duplicate Isbn And Bad Request On Invalid Payload). |
 | [openApiDocsEndpointIsAccessible](BookControllerTest/openApiDocsEndpointIsAccessible.prompt.md) | `openApiDocsEndpointIsAccessible` davranışını doğrula (open Api Docs Endpoint Is Accessible). |
 
-## ExtendedWebControllerTest (7)
+## ExtendedWebControllerTest (12)
 
 15 ekranlık genişletilmiş Thymeleaf web arayüzü testleri
 
@@ -86,6 +86,11 @@ AI Güvenlik Ajanı (401/403, SQLi, veri sızıntısı) testleri
 | [librarianGetsForbiddenOnAdminWebPages](ExtendedWebControllerTest/librarianGetsForbiddenOnAdminWebPages.prompt.md) | `librarianGetsForbiddenOnAdminWebPages` davranışını doğrula (librarian Gets Forbidden On Admin Web Pages). |
 | [memberCanViewOwnLoansAndProfileAndAccessDeniedPage](ExtendedWebControllerTest/memberCanViewOwnLoansAndProfileAndAccessDeniedPage.prompt.md) | `memberCanViewOwnLoansAndProfileAndAccessDeniedPage` davranışını doğrula (member Can View Own Loans And Profile And Access Denied Page). |
 | [memberCanChangeOwnPassword](ExtendedWebControllerTest/memberCanChangeOwnPassword.prompt.md) | `memberCanChangeOwnPassword` davranışını doğrula (member Can Change Own Password). |
+| [memberCanSubmitAndViewFeedback](ExtendedWebControllerTest/memberCanSubmitAndViewFeedback.prompt.md) | `memberCanSubmitAndViewFeedback` davranışını doğrula (member Can Submit And View Feedback). |
+| [adminCanViewAndRespondToFeedbackAndActivatePassiveMember](ExtendedWebControllerTest/adminCanViewAndRespondToFeedbackAndActivatePassiveMember.prompt.md) | `adminCanViewAndRespondToFeedbackAndActivatePassiveMember` davranışını doğrula (admin Can View And Respond To Feedback And Activate Passive Member). |
+| [adminCanRestockBookAndCannotDemoteOwnRole](ExtendedWebControllerTest/adminCanRestockBookAndCannotDemoteOwnRole.prompt.md) | `adminCanRestockBookAndCannotDemoteOwnRole` davranışını doğrula (admin Can Restock Book And Cannot Demote Own Role). |
+| [memberCanRequestActivationAndReserveAndCancelDepletedBook](ExtendedWebControllerTest/memberCanRequestActivationAndReserveAndCancelDepletedBook.prompt.md) | `memberCanRequestActivationAndReserveAndCancelDepletedBook` davranışını doğrula (member Can Request Activation And Reserve And Cancel Depleted Book). |
+| [memberSelfBorrowRedirectsToBooks](ExtendedWebControllerTest/memberSelfBorrowRedirectsToBooks.prompt.md) | `memberSelfBorrowRedirectsToBooks` davranışını doğrula (member Self Borrow Redirects To Books). |
 
 ## LoanControllerTest (2)
 
