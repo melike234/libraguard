@@ -28,14 +28,19 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Tarayıcıda `librarian` / `libraguard` ile oturum açılır.
 
 ### When (eylem)
-- `librarianCanOpenOperationsButGets403OnAdminPages` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- Tarayıcı `baseUrl() + "/books"` adresine gider.
+- Tarayıcı `baseUrl() + "/members"` adresine gider.
+- Tarayıcı `baseUrl() + "/loans/overdue"` adresine gider.
+- Tarayıcı `baseUrl() + "/admin/reports"` adresine gider.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("Yeni Kitap Ekle")`.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("Yeni Üye Ekle")`.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("Gecikmiş Kitaplar")`.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("403")`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

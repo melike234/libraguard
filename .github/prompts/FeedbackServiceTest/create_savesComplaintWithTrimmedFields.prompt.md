@@ -29,14 +29,17 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(feedbackRepository.save(any(Feedback.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Veritabanı hazırlığı: `feedbackRepository.save(any(Feedback.class))).thenAnswer(inv -> inv.getArgument(0))`.
 
 ### When (eylem)
-- `create_savesComplaintWithTrimmedFields` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `create_savesComplaintWithTrimmedFields` içindeki ana işlem/istek çalıştırılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertEquals(FeedbackType.COMPLAINT, saved.getType())`.
+- Doğrulama: `assertEquals(FeedbackStatus.OPEN, saved.getStatus())`.
+- Doğrulama: `assertEquals("Stok Yetersizliği", saved.getCategory())`.
+- Doğrulama: `assertEquals("1984 tükendi", saved.getSubject())`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

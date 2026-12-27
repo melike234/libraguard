@@ -28,14 +28,18 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Girdi nesnesi: `new BorrowRequest(b1, memberId, oldBorrowDate)))) .andExpect(status().isCreated()) .andReturn()`.
+- Girdi nesnesi: `new BorrowRequest(b2, memberId, LocalDate.of(2026, 1, 20))))) .andExpect(status().isBadRequest())`.
+- Girdi nesnesi: `new ReturnRequest(LocalDate.of(2026, 3, 6))))) .andExpect(status().isOk())`.
 
 ### When (eylem)
-- `blocksBorrowWhenMemberHasOverdueBookAndCapsFineAt150Tl` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `POST "/api/loans/borrow"`.
+- HTTP isteği gönderilir: `POST "/api/loans/{id}/return", loanId`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `201 Created`.
+- Yanıt durumu: HTTP `400 Bad Request`.
+- Yanıt durumu: HTTP `200 OK`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

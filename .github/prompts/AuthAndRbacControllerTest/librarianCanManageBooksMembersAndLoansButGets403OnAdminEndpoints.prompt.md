@@ -29,14 +29,18 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Girdi nesnesi: `new BookRequest("Lib Book", "Author", "9781234567891", "Cat", 2, 2)`.
 
 ### When (eylem)
-- `librarianCanManageBooksMembersAndLoansButGets403OnAdminEndpoints` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `POST "/api/books"`.
+- HTTP isteği gönderilir: `GET "/api/members"`.
+- HTTP isteği gönderilir: `GET "/api/loans"`.
+- HTTP isteği gönderilir: `GET "/api/admin/users"`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `201 Created`.
+- Yanıt durumu: HTTP `200 OK`.
+- Yanıt durumu: HTTP `403 Forbidden`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

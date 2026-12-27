@@ -29,14 +29,14 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookRepository.findById(4L)).thenReturn(Optional.of(borrowedBook))`.
+- Girdi nesnesi: `new Book("Oduncte Kitap", "Yazar", "9780000000004", "Bilim", 3, 1)`.
 
 ### When (eylem)
-- `deleteBook_rejectsWhenCopiesAreBorrowed` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `bookService.deleteBook(4L))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- `BusinessRuleException` istisnası fırlatılır.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

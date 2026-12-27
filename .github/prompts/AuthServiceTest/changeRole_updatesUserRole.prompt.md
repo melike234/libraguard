@@ -29,14 +29,15 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(userRepository.findById(5L)).thenReturn(Optional.of(user))`.
+- Mock tanımı: `when(userRepository.save(any(AppUser.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Veritabanı hazırlığı: `userRepository.save(any(AppUser.class))).thenAnswer(inv -> inv.getArgument(0))`.
 
 ### When (eylem)
-- `changeRole_updatesUserRole` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `authService.changeRole(5L, Role.LIBRARIAN)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(res.role()).isEqualTo(Role.LIBRARIAN)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

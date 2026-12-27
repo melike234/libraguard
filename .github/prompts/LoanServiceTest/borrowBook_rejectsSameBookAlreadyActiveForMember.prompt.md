@@ -30,14 +30,17 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookService.findEntityOrThrow(1L)).thenReturn(sampleBook(2))`.
+- Mock tanımı: `when(memberService.findEntityOrThrow(10L)).thenReturn(sampleMember(true))`.
+- Mock tanımı: `when(loanRepository.existsByMemberIdAndStatusAndDueDateBefore(10L, LoanS...).thenReturn(true)`.
+- Girdi nesnesi: `new BorrowRequest(1L, 10L, borrowDate))) .isInstanceOf(BusinessRuleException.class)`.
 
 ### When (eylem)
-- `borrowBook_rejectsSameBookAlreadyActiveForMember` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `loanService.borrowBook(new BorrowRequest(1L, 10L, borrowDate)))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- `BusinessRuleException` istisnası fırlatılır.
+- İstisna mesajı `"zaten ödünç aldınız"` ifadesini içerir.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

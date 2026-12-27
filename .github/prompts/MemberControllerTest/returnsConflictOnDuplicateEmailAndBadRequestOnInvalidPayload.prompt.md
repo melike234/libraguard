@@ -29,14 +29,19 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Girdi nesnesi: `new MemberRequest("Kaan Oz", "kaan@example.com", true)`.
+- Girdi nesnesi: `new MemberRequest("Kaan Oz 2", "KAAN@example.com", true)`.
+- Girdi nesnesi: `new MemberRequest("", "gecersiz-eposta", true)`.
 
 ### When (eylem)
-- `returnsConflictOnDuplicateEmailAndBadRequestOnInvalidPayload` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `POST "/api/members"`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `201 Created`.
+- Yanıt durumu: HTTP `409 Conflict`.
+- Yanıt durumu: HTTP `400 Bad Request`.
+- JSON alanı `$.fieldErrors.fullName` doğrulanır.
+- JSON alanı `$.fieldErrors.email` doğrulanır.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

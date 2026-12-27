@@ -30,14 +30,15 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(loanRepository.findById(51L)).thenReturn(Optional.of(loan))`.
+- Girdi nesnesi: `new Loan(sampleBook(2), sampleMember(true), LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3,...)`.
+- Girdi nesnesi: `new ReturnRequest(LocalDate.of(2026, 3, 20)))) .isInstanceOf(BusinessRuleException.class)`.
 
 ### When (eylem)
-- `returnBook_rejectsAlreadyReturnedLoan` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `loanService.returnBook(51L, new ReturnRequest(LocalDate.of(2026, 3, 20))))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- `BusinessRuleException` istisnası fırlatılır.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

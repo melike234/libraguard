@@ -29,14 +29,16 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(memberRepository.findById(3L)).thenReturn(Optional.of(existing))`.
+- Mock tanımı: `when(memberRepository.existsByEmailIgnoreCaseAndIdNot("diger@example.com...).thenReturn(true)`.
+- Girdi nesnesi: `new Member("Elif Aydin", "elif@example.com", true)`.
+- Girdi nesnesi: `new MemberRequest("Elif Aydin", "diger@example.com", true)`.
 
 ### When (eylem)
-- `updateMember_rejectsEmailUsedByAnotherMember` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `memberService.updateMember(3L, update))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- `DuplicateResourceException` istisnası fırlatılır.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

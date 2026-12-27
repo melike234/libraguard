@@ -28,14 +28,21 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Oturum kimliği: `@WithMockUser(username = "admin_w", roles = "ADMIN")`.
+- Veritabanı hazırlığı: `memberRepository.save(member)`.
+- Veritabanı hazırlığı: `feedbackRepository.save(new Feedback( FeedbackType.SUGGESTION, GlobalModelAttributes.ACTIVATION_CATEGORY, "...`.
 
 ### When (eylem)
-- `adminCanViewAndRespondToFeedbackAndActivatePassiveMember` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `GET "/admin/feedback"`.
+- HTTP isteği gönderilir: `POST "/admin/feedback/" + fb.getId() + "/respond"`.
+- HTTP isteği gönderilir: `POST "/admin/feedback/" + fb.getId() + "/activate-member"`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `200 OK`.
+- Yanıt durumu: HTTP `3xx` yönlendirme.
+- Yönlendirme adresi: `/admin/feedback?tab=suggestions`.
+- Yönlendirme adresi: `/admin/feedback?tab=all`.
+- Yanıt gövdesi `"Aktivasyon Talebi"` metnini içerir.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

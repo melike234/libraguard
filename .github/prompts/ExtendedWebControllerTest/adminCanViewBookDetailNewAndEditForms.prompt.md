@@ -28,14 +28,18 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Oturum kimliği: `@WithMockUser(username = "admin_w", roles = "ADMIN")`.
 
 ### When (eylem)
-- `adminCanViewBookDetailNewAndEditForms` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `GET "/books/{id}", book.getId(`.
+- HTTP isteği gönderilir: `GET "/books/new"`.
+- HTTP isteği gönderilir: `GET "/books/{id}/edit", book.getId(`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `200 OK`.
+- Yanıt gövdesi `"Test Kitap"` metnini içerir.
+- Yanıt gövdesi `"Yeni Kitap Ekle"` metnini içerir.
+- Yanıt gövdesi `"Kitap Düzenle"` metnini içerir.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

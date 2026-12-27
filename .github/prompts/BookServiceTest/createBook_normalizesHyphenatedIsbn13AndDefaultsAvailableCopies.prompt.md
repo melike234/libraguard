@@ -29,14 +29,18 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookRepository.existsByIsbn("9786051234567")).thenReturn(false)`.
+- Mock tanımı: `when(bookRepository.save(any(Book.class))).thenAnswer(inv -> { Book saved = inv.getArgument(0)`.
+- Veritabanı hazırlığı: `bookRepository.save(any(Book.class))).thenAnswer(inv -> { Book saved = inv.getArgument(0)`.
 
 ### When (eylem)
-- `createBook_normalizesHyphenatedIsbn13AndDefaultsAvailableCopies` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `bookService.createBook(req)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(res.id()).isEqualTo(10L)`.
+- Doğrulama: `assertThat(res.isbn()).isEqualTo("9786051234567")`.
+- Doğrulama: `assertThat(res.totalCopies()).isEqualTo(4)`.
+- Doğrulama: `assertThat(res.availableCopies()).isEqualTo(4)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

@@ -30,14 +30,23 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookService.findEntityOrThrow(1L)).thenReturn(book)`.
+- Mock tanımı: `when(memberService.findEntityOrThrow(10L)).thenReturn(member)`.
+- Mock tanımı: `when(loanRepository.existsByMemberIdAndStatusAndDueDateBefore(10L, LoanS...).thenReturn(1L)`.
+- Mock tanımı: `when(loanRepository.save(any(Loan.class))).thenAnswer(inv -> { Loan saved = inv.getArgument(0)`.
+- Veritabanı hazırlığı: `loanRepository.save(any(Loan.class))).thenAnswer(inv -> { Loan saved = inv.getArgument(0)`.
+- Girdi nesnesi: `new BorrowRequest(1L, 10L, borrowDate))`.
 
 ### When (eylem)
-- `borrowBook_decrementsStockAndSetsFourteenDayDueDate` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `loanService.borrowBook(new BorrowRequest(1L, 10L, borrowDate))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(res.id()).isEqualTo(100L)`.
+- Doğrulama: `assertThat(res.status()).isEqualTo(LoanStatus.ACTIVE)`.
+- Doğrulama: `assertThat(res.dueDate()).isEqualTo(LocalDate.of(2026, 3, 15))`.
+- Doğrulama: `assertThat(res.fineAmount()).isZero()`.
+- Doğrulama: `assertThat(book.getAvailableCopies()).isEqualTo(1)`.
+- Etkileşim kontrolü: `verify(bookRepository).save(book)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

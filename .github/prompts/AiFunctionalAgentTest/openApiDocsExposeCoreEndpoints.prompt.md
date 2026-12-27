@@ -28,14 +28,16 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Oturum kimliği: `@WithMockUser(roles = "ADMIN")`.
 
 ### When (eylem)
-- `openApiDocsExposeCoreEndpoints` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `GET "/v3/api-docs"`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `200 OK`.
+- Yanıt gövdesi `"/api/books"` metnini içerir.
+- Yanıt gövdesi `"/api/members"` metnini içerir.
+- Yanıt gövdesi `"/api/loans"` metnini içerir.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

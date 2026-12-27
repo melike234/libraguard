@@ -26,14 +26,21 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Sınıf `@BeforeEach` hazırlığı ile temiz başlangıç durumu oluşturulur.
 
 ### When (eylem)
-- `policyFineBoundaryAroundDayFourteenAndThirty` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `LibraryPolicy.calculateFine(due, due)).isZero()` çağrılır.
+- `LibraryPolicy.calculateFine(due, due.plusDays(1))).isEqualTo(5)` çağrılır.
+- `LibraryPolicy.calculateFine(due, due.plusDays(29))).isEqualTo(145)` çağrılır.
+- `LibraryPolicy.calculateFine(due, due.plusDays(30))).isEqualTo(150)` çağrılır.
+- `LibraryPolicy.calculateFine(due, due.plusDays(45))).isEqualTo(150)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(LibraryPolicy.calculateFine(due, due)).isZero()`.
+- Doğrulama: `assertThat(LibraryPolicy.calculateFine(due, due.plusDays(1))).isEqualTo(5)`.
+- Doğrulama: `assertThat(LibraryPolicy.calculateFine(due, due.plusDays(29))).isEqualTo(145)`.
+- Doğrulama: `assertThat(LibraryPolicy.calculateFine(due, due.plusDays(30))).isEqualTo(150)`.
+- Doğrulama: `assertThat(LibraryPolicy.calculateFine(due, due.plusDays(45))).isEqualTo(150)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

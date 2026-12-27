@@ -29,14 +29,16 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(memberRepository.existsByEmailIgnoreCase("burak@example.com")).thenReturn(false)`.
+- Mock tanımı: `when(memberRepository.save(any(Member.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Veritabanı hazırlığı: `memberRepository.save(any(Member.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Girdi nesnesi: `new MemberRequest("Burak Demir", "burak@example.com", false)`.
 
 ### When (eylem)
-- `createMember_respectsExplicitInactiveFlag` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `memberService.createMember(req)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(res.active()).isFalse()`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

@@ -29,14 +29,14 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookRepository.existsByIsbn("9780000000001")).thenReturn(true)`.
+- Girdi nesnesi: `new BookRequest("Veri Tabani", "Can Yilmaz", "9780000000001", "Muhendislik", 3, 3)`.
 
 ### When (eylem)
-- `createBook_rejectsDuplicateIsbn` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `bookService.createBook(req))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- `DuplicateResourceException` istisnası fırlatılır.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

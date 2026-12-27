@@ -29,14 +29,14 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookRepository.findById(5L)).thenReturn(Optional.of(freeBook))`.
+- Girdi nesnesi: `new Book("Musait Kitap", "Yazar", "9780000000005", "Bilim", 3, 3)`.
 
 ### When (eylem)
-- `deleteBook_deletesWhenAllCopiesAvailable` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `bookService.deleteBook(5L)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Etkileşim kontrolü: `verify(bookRepository).delete(freeBook)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

@@ -29,14 +29,18 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(memberRepository.findById(4L)).thenReturn(Optional.of(existing))`.
+- Mock tanımı: `when(memberRepository.save(any(Member.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Veritabanı hazırlığı: `memberRepository.save(any(Member.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Girdi nesnesi: `new Member("Mert Can", "mert@example.com", true)`.
 
 ### When (eylem)
-- `updateMemberStatus_togglesActiveState` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `memberService.updateMemberStatus(4L, false)` çağrılır.
+- `memberService.updateMemberStatus(4L, true)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(deactivated.active()).isFalse()`.
+- Doğrulama: `assertThat(reactivated.active()).isTrue()`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

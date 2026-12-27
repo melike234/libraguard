@@ -28,14 +28,16 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Tarayıcıda `member` / `libraguard` ile oturum açılır.
+- Tarayıcıda `admin` / `libraguard` ile oturum açılır.
 
 ### When (eylem)
-- `memberFeedbackCanBeSubmittedAndAnsweredByAdminInBrowser` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- Tarayıcı `baseUrl() + "/feedback"` adresine gider.
+- Tarayıcı `baseUrl() + "/admin/feedback?tab=complaints"` adresine gider.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(driver.getPageSource()).contains(subject)`.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("Admin E2E yaniti " + uniq)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

@@ -29,14 +29,24 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Veritabanı hazırlığı: `bookRepository.save(new Book("Clean Code", "Robert Martin", "9780132350884", "Yazilim", 1, 1))`.
+- Veritabanı hazırlığı: `memberRepository.save(new Member("Melike Test", "melike.loan@example.com", true))`.
+- Girdi nesnesi: `new Book("Clean Code", "Robert Martin", "9780132350884", "Yazilim", 1, 1))`.
+- Girdi nesnesi: `new Member("Melike Test", "melike.loan@example.com", true))`.
+- Girdi nesnesi: `new BorrowRequest(book.getId(), member.getId(), borrowDate)`.
+- Girdi nesnesi: `new ReturnRequest(LocalDate.of(2026, 2, 18))))) .andExpect(status().isOk())`.
 
 ### When (eylem)
-- `borrowAndReturnFlowUpdatesStockAndCalculatesFine` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `POST "/api/loans/borrow"`.
+- HTTP isteği gönderilir: `GET "/api/loans"`.
+- HTTP isteği gönderilir: `POST "/api/loans/{id}/return", loanId`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `201 Created`.
+- Yanıt durumu: HTTP `200 OK`.
+- Yanıt durumu: HTTP `400 Bad Request`.
+- Doğrulama: `assertThat(bookRepository.findById(book.getId()).orElseThrow().getAvailableCopies()).isZero()`.
+- Doğrulama: `assertThat(bookRepository.findById(book.getId()).orElseThrow().getAvailableCopies()).isEqualTo(1)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

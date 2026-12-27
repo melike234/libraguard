@@ -29,14 +29,15 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Girdi nesnesi: `new BookRequest("Deneme", "Yazar", "12345", "Roman", 1, 1)`.
+- Girdi nesnesi: `new BookRequest("Deneme", "Yazar", "123456789X", "Roman", 1, 1)`.
 
 ### When (eylem)
-- `createBook_rejectsInvalidIsbnLengthOrLetters` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `bookService.createBook(shortIsbn))` çağrılır.
+- `bookService.createBook(alphaIsbn))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- `BusinessRuleException` istisnası fırlatılır.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

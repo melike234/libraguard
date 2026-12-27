@@ -30,14 +30,20 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(loanRepository.findById(50L)).thenReturn(Optional.of(loan))`.
+- Mock tanımı: `when(loanRepository.save(any(Loan.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Veritabanı hazırlığı: `loanRepository.save(any(Loan.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Girdi nesnesi: `new Loan(book, member, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 15))`.
+- Girdi nesnesi: `new ReturnRequest(LocalDate.of(2026, 3, 19)))`.
 
 ### When (eylem)
-- `returnBook_restoresStockAndCalculatesLateFine` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `loanService.returnBook(50L, new ReturnRequest(LocalDate.of(2026, 3, 19)))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(res.status()).isEqualTo(LoanStatus.RETURNED)`.
+- Doğrulama: `assertThat(res.fineAmount()).isEqualTo(20)`.
+- Doğrulama: `assertThat(book.getAvailableCopies()).isEqualTo(2)`.
+- Etkileşim kontrolü: `verify(bookRepository).save(book)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

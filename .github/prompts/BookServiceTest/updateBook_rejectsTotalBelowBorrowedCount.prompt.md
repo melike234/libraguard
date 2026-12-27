@@ -29,14 +29,16 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookRepository.findById(3L)).thenReturn(Optional.of(existing))`.
+- Mock tanımı: `when(bookRepository.existsByIsbnAndIdNot("9780000000003", 3L)).thenReturn(false)`.
+- Girdi nesnesi: `new Book("Eski Baslik", "Yazar", "9780000000003", "Tarih", 5, 2)`.
+- Girdi nesnesi: `new BookRequest("Yeni Baslik", "Yazar", "9780000000003", "Tarih", 2, null)`.
 
 ### When (eylem)
-- `updateBook_rejectsTotalBelowBorrowedCount` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `bookService.updateBook(3L, update))` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- `BusinessRuleException` istisnası fırlatılır.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

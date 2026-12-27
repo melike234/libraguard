@@ -29,14 +29,23 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(feedbackRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(f1, f2, f3))`.
+- Girdi nesnesi: `new Feedback(FeedbackType.COMPLAINT, "Stok Yetersizliği", "A", "M", "U1", "u1@x.com")`.
+- Girdi nesnesi: `new Feedback(FeedbackType.SUGGESTION, "Stok Yetersizliği", "B", "M", "U2", "u2@x.com")`.
+- Girdi nesnesi: `new Feedback(FeedbackType.SUGGESTION, "Arayüz", "C", "M", "U3", "u3@x.com")`.
 
 ### When (eylem)
-- `buildAnalytics_calculatesCountsResolutionRateAndTopTopic` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `feedbackService.buildAnalytics()` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertEquals(3L, analytics.get("total"))`.
+- Doğrulama: `assertEquals(1L, analytics.get("complaints"))`.
+- Doğrulama: `assertEquals(2L, analytics.get("suggestions"))`.
+- Doğrulama: `assertEquals(1L, analytics.get("openComplaints"))`.
+- Doğrulama: `assertEquals(1L, analytics.get("openSuggestions"))`.
+- Doğrulama: `assertEquals(1L, analytics.get("resolved"))`.
+- Doğrulama: `assertEquals(33, analytics.get("resolutionRate"))`.
+- Doğrulama: `assertEquals("Stok Yetersizliği", analytics.get("topTopic"))`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

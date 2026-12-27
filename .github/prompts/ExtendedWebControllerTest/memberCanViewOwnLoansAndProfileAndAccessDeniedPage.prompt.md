@@ -28,14 +28,18 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Oturum kimliği: `@WithMockUser(username = "mem_w", roles = "MEMBER")`.
 
 ### When (eylem)
-- `memberCanViewOwnLoansAndProfileAndAccessDeniedPage` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `GET "/my-loans"`.
+- HTTP isteği gönderilir: `GET "/profile"`.
+- HTTP isteği gönderilir: `GET "/access-denied"`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `200 OK`.
+- Yanıt gövdesi `"Test Kitap"` metnini içerir.
+- Yanıt gövdesi `"Şifre Değiştir"` metnini içerir.
+- Yanıt gövdesi `"403"` metnini içerir.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

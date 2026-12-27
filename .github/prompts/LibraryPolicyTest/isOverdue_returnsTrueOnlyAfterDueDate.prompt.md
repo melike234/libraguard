@@ -25,14 +25,15 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Sınıf `@BeforeEach` hazırlığı ile temiz başlangıç durumu oluşturulur.
 
 ### When (eylem)
-- `isOverdue_returnsTrueOnlyAfterDueDate` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `LibraryPolicy.isOverdue(dueDate, dueDate)).isFalse()` çağrılır.
+- `LibraryPolicy.isOverdue(dueDate, dueDate.plusDays(1))).isTrue()` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(LibraryPolicy.isOverdue(dueDate, dueDate)).isFalse()`.
+- Doğrulama: `assertThat(LibraryPolicy.isOverdue(dueDate, dueDate.plusDays(1))).isTrue()`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

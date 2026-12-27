@@ -29,14 +29,19 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(memberRepository.existsByEmailIgnoreCase("selin.kaya@example.com")).thenReturn(false)`.
+- Mock tanımı: `when(memberRepository.save(any(Member.class))).thenAnswer(inv -> { Member saved = inv.getArgument(0)`.
+- Veritabanı hazırlığı: `memberRepository.save(any(Member.class))).thenAnswer(inv -> { Member saved = inv.getArgument(0)`.
+- Girdi nesnesi: `new MemberRequest(" Selin Kaya ", " Selin.Kaya@Example.COM ", null)`.
 
 ### When (eylem)
-- `createMember_normalizesEmailAndDefaultsActiveToTrue` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `memberService.createMember(req)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(res.id()).isEqualTo(1L)`.
+- Doğrulama: `assertThat(res.fullName()).isEqualTo("Selin Kaya")`.
+- Doğrulama: `assertThat(res.email()).isEqualTo("selin.kaya@example.com")`.
+- Doğrulama: `assertThat(res.active()).isTrue()`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

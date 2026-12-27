@@ -29,14 +29,16 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookRepository.existsByIsbn("1234567890")).thenReturn(false)`.
+- Mock tanımı: `when(bookRepository.save(any(Book.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Veritabanı hazırlığı: `bookRepository.save(any(Book.class))).thenAnswer(inv -> inv.getArgument(0))`.
+- Girdi nesnesi: `new BookRequest("Algoritma Notlari", "Mehmet Kaya", "1234567890", "Bilgisayar", 2, 2)`.
 
 ### When (eylem)
-- `createBook_acceptsTenDigitIsbn` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `bookService.createBook(req)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(res.isbn()).isEqualTo("1234567890")`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

@@ -28,14 +28,19 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Veritabanı hazırlığı: `bookRepository.save(new Book("E2E Gorunum Kitabi", "Test Yazar", "9780132350884", "Yazılım", 3, 3))`.
+- Tarayıcıda `admin` / `libraguard` ile oturum açılır.
+- Girdi nesnesi: `new Book("E2E Gorunum Kitabi", "Test Yazar", "9780132350884", "Yazılım", 3, 3))`.
 
 ### When (eylem)
-- `sidebarCollapseBackButtonAndBooksViewToggleWorkActively` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- Tarayıcı `baseUrl() + "/books"` adresine gider.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(sidebar.getAttribute("class")).doesNotContain("collapsed")`.
+- Doğrulama: `assertThat(sidebar.getAttribute("class")).contains("collapsed")`.
+- Doğrulama: `assertThat(backBtn.isDisplayed()).isTrue()`.
+- Doğrulama: `assertThat(driver.findElement(By.id("booksListView")).isDisplayed()).isTrue()`.
+- Doğrulama: `assertThat(driver.findElement(By.id("booksGridView")).isDisplayed()).isTrue()`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

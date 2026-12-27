@@ -29,14 +29,21 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(userRepository.existsByUsernameIgnoreCase("yeniuye")).thenReturn(false)`.
+- Mock tanımı: `when(userRepository.existsByEmailIgnoreCase("yeni@ornek.com")).thenReturn(false)`.
+- Mock tanımı: `when(passwordEncoder.encode("gizli123")).thenReturn("$2a$hashed")`.
+- Mock tanımı: `when(userRepository.save(any(AppUser.class))).thenAnswer(inv -> { AppUser u = inv.getArgument(0)`.
+- Veritabanı hazırlığı: `userRepository.save(any(AppUser.class))).thenAnswer(inv -> { AppUser u = inv.getArgument(0)`.
+- Girdi nesnesi: `new AuthRegisterRequest(" YeniUye ", " Yeni Üye ", "YENI@ornek.com", "gizli123")`.
 
 ### When (eylem)
-- `register_createsMemberRoleWithEncodedPassword` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `authService.register(req)` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(res.id()).isEqualTo(7L)`.
+- Doğrulama: `assertThat(res.username()).isEqualTo("yeniuye")`.
+- Doğrulama: `assertThat(res.email()).isEqualTo("yeni@ornek.com")`.
+- Doğrulama: `assertThat(res.role()).isEqualTo(Role.MEMBER)`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

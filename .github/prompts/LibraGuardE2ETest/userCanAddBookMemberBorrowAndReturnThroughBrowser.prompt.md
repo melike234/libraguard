@@ -28,14 +28,18 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Tarayıcıda `admin` / `libraguard` ile oturum açılır.
 
 ### When (eylem)
-- `userCanAddBookMemberBorrowAndReturnThroughBrowser` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- Tarayıcı `baseUrl() + "/books"` adresine gider.
+- Tarayıcı `baseUrl() + "/members"` adresine gider.
+- Tarayıcı `baseUrl() + "/loans"` adresine gider.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("Selenium E2E Kitabi " + uniq)`.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("E2E Kullanici " + uniq)`.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("Ödünç verildi")`.
+- Doğrulama: `assertThat(driver.getPageSource()).contains("İade Edildi")`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

@@ -28,14 +28,18 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Mock tanımı: `when(bookService.listBooks(null, null)).thenReturn(List.of(depleted, plenty))`.
+- Mock tanımı: `when(loanService.listLoans(null)).thenReturn(List.of( new LoanResponse(1L, 1L, "1984", "9780...)`.
+- Mock tanımı: `when(reservationService.listReservations(ReservationStatus.WAITING)).thenReturn(List.of( new ReservationResponse(1L, 1L, "1984"...)`.
 
 ### When (eylem)
-- `getStockAlerts_returnsDepletedBooksSortedByWaitingDemand` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- `analyticsService.getStockAlerts()` çağrılır.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Doğrulama: `assertEquals(1, alerts.size())`.
+- Doğrulama: `assertEquals("1984", alerts.get(0).title())`.
+- Doğrulama: `assertEquals(2L, alerts.get(0).waitingCount())`.
+- Doğrulama: `assertEquals(3, alerts.get(0).recommendedAdd())`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.

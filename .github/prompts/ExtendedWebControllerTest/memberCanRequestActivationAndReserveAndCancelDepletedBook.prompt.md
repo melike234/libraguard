@@ -28,14 +28,20 @@ Test ortamı:
 ## Senaryo
 
 ### Given (ön koşul)
-- Test sınıfındaki hazırlık (`@BeforeEach`) ve bu senaryoya özel gerekli veri/kimlik durumu oluşturulur.
+- Oturum kimliği: `@WithMockUser(username = "mem_w", roles = "MEMBER")`.
+- Veritabanı hazırlığı: `bookRepository.save(new Book("Tukenen", "Yazar", "9782222222222", "Roman", 1, 0))`.
+- Girdi nesnesi: `new Book("Tukenen", "Yazar", "9782222222222", "Roman", 1, 0))`.
 
 ### When (eylem)
-- `memberCanRequestActivationAndReserveAndCancelDepletedBook` senaryosunu tetikleyen servis metodu, MockMvc HTTP isteği veya tarayıcı adımı çalıştırılır.
+- HTTP isteği gönderilir: `POST "/profile/request-activation"`.
+- HTTP isteği gönderilir: `POST "/books/" + depleted.getId() + "/reserve"`.
+- HTTP isteği gönderilir: `POST "/reservations/" + res.getId() + "/cancel"`.
 
 ### Then (beklenen sonuç)
-- Beklenen HTTP durum kodu, dönüş değeri, istisna tipi veya sayfa içeriği doğrulanır.
-- Varsa veritabanı/stok/rol yan etkisi kalıcı olarak kontrol edilir.
+- Yanıt durumu: HTTP `3xx` yönlendirme.
+- Yönlendirme adresi: `/profile`.
+- Yönlendirme adresi: `/books`.
+- Yönlendirme adresi: `/my-loans`.
 
 ## Kurallar
 - Yalnızca bu test metodunu yaz veya güncelle. Metot zaten varsa kopyasını oluşturma, bu tanıma göre düzelt.
