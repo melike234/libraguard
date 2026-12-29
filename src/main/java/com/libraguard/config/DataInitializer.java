@@ -1,6 +1,7 @@
 package com.libraguard.config;
 
 import com.libraguard.model.AppUser;
+import com.libraguard.model.AuditLog;
 import com.libraguard.model.Book;
 import com.libraguard.model.Feedback;
 import com.libraguard.model.FeedbackStatus;
@@ -11,6 +12,7 @@ import com.libraguard.model.Member;
 import com.libraguard.model.Reservation;
 import com.libraguard.model.Role;
 import com.libraguard.repository.AppUserRepository;
+import com.libraguard.repository.AuditLogRepository;
 import com.libraguard.repository.BookRepository;
 import com.libraguard.repository.FeedbackRepository;
 import com.libraguard.repository.LoanRepository;
@@ -35,6 +37,7 @@ public class DataInitializer implements CommandLineRunner {
     private final LoanRepository loanRepository;
     private final ReservationRepository reservationRepository;
     private final FeedbackRepository feedbackRepository;
+    private final AuditLogRepository auditLogRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(
@@ -44,6 +47,7 @@ public class DataInitializer implements CommandLineRunner {
             LoanRepository loanRepository,
             ReservationRepository reservationRepository,
             FeedbackRepository feedbackRepository,
+            AuditLogRepository auditLogRepository,
             PasswordEncoder passwordEncoder
     ) {
         this.bookRepository = bookRepository;
@@ -52,6 +56,7 @@ public class DataInitializer implements CommandLineRunner {
         this.loanRepository = loanRepository;
         this.reservationRepository = reservationRepository;
         this.feedbackRepository = feedbackRepository;
+        this.auditLogRepository = auditLogRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -364,6 +369,14 @@ public class DataInitializer implements CommandLineRunner {
                 s3.setAdminReply("Stok artırım uyarı paneline alındı, bu ayki bütçe ile ek kopyalar temin edilecek.");
 
                 feedbackRepository.saveAll(List.of(c1, c2, c3, s1, s2, s3));
+            }
+
+            if (auditLogRepository.count() == 0) {
+                auditLogRepository.saveAll(List.of(
+                        new AuditLog("system", "SISTEM_BASLATMA", "LibraGuard", "50 kitap, 7 demo hesap ve başlangıç kayıtları yüklendi"),
+                        new AuditLog("admin", "GERI_BILDIRIM_YANIT", "Bildirim #3", "Gecikme hatırlatma rozeti eklendi (Durum: RESOLVED)"),
+                        new AuditLog("admin", "STOK_ARTIRIM", "Clean Code", "+2 kopya eklendi (Toplam: 4)")
+                ));
             }
         }
     }

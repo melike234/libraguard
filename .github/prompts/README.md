@@ -1,6 +1,6 @@
 # Test prompt'ları
 
-Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**21 test sınıfı, 101 prompt**).
+Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**22 test sınıfı, 104 prompt**).
 
 ## Agent modunda kullanım
 
@@ -73,7 +73,7 @@ AI Güvenlik Ajanı (401/403, SQLi, veri sızıntısı) testleri
 | [returnsConflictOnDuplicateIsbnAndBadRequestOnInvalidPayload](BookControllerTest/returnsConflictOnDuplicateIsbnAndBadRequestOnInvalidPayload.prompt.md) | `returnsConflictOnDuplicateIsbnAndBadRequestOnInvalidPayload` davranışını doğrula (returns Conflict On Duplicate Isbn And Bad Request On Invalid Payload). |
 | [openApiDocsEndpointIsAccessible](BookControllerTest/openApiDocsEndpointIsAccessible.prompt.md) | `openApiDocsEndpointIsAccessible` davranışını doğrula (open Api Docs Endpoint Is Accessible). |
 
-## ExtendedWebControllerTest (12)
+## ExtendedWebControllerTest (13)
 
 15 ekranlık genişletilmiş Thymeleaf web arayüzü testleri
 
@@ -91,6 +91,7 @@ AI Güvenlik Ajanı (401/403, SQLi, veri sızıntısı) testleri
 | [adminCanRestockBookAndCannotDemoteOwnRole](ExtendedWebControllerTest/adminCanRestockBookAndCannotDemoteOwnRole.prompt.md) | `adminCanRestockBookAndCannotDemoteOwnRole` davranışını doğrula (admin Can Restock Book And Cannot Demote Own Role). |
 | [memberCanRequestActivationAndReserveAndCancelDepletedBook](ExtendedWebControllerTest/memberCanRequestActivationAndReserveAndCancelDepletedBook.prompt.md) | `memberCanRequestActivationAndReserveAndCancelDepletedBook` davranışını doğrula (member Can Request Activation And Reserve And Cancel Depleted Book). |
 | [memberSelfBorrowRedirectsToBooks](ExtendedWebControllerTest/memberSelfBorrowRedirectsToBooks.prompt.md) | `memberSelfBorrowRedirectsToBooks` davranışını doğrula (member Self Borrow Redirects To Books). |
+| [adminCanViewAuditLogsPage](ExtendedWebControllerTest/adminCanViewAuditLogsPage.prompt.md) | `adminCanViewAuditLogsPage` davranışını doğrula (admin Can View Audit Logs Page). |
 
 ## LoanControllerTest (2)
 
@@ -163,6 +164,15 @@ Yönetici stok artırım uyarıları ve kategori analitik birim testleri
 |---|---|
 | [getStockAlerts_returnsDepletedBooksSortedByWaitingDemand](AdminAnalyticsServiceTest/getStockAlerts_returnsDepletedBooksSortedByWaitingDemand.prompt.md) | `getStockAlerts_returnsDepletedBooksSortedByWaitingDemand` davranışını doğrula (get Stock Alerts returns Depleted Books Sorted By Waiting Demand). |
 | [getCategoryDistribution_groupsAndSortsDescending](AdminAnalyticsServiceTest/getCategoryDistribution_groupsAndSortsDescending.prompt.md) | `getCategoryDistribution_groupsAndSortsDescending` davranışını doğrula (get Category Distribution groups And Sorts Descending). |
+
+## AuditLogServiceTest (2)
+
+Yönetici işlem geçmişi (Audit Log) birim testleri
+
+| Prompt | Doğruladığı davranış |
+|---|---|
+| [record_savesSanitizedAuditLog](AuditLogServiceTest/record_savesSanitizedAuditLog.prompt.md) | `record_savesSanitizedAuditLog` davranışını doğrula (record saves Sanitized Audit Log). |
+| [listRecent_usesFilterWhenProvidedOrTop100Otherwise](AuditLogServiceTest/listRecent_usesFilterWhenProvidedOrTop100Otherwise.prompt.md) | `listRecent_usesFilterWhenProvidedOrTop100Otherwise` davranışını doğrula (list Recent uses Filter When Provided Or Top100 Otherwise). |
 
 ## AuthServiceTest (6)
 

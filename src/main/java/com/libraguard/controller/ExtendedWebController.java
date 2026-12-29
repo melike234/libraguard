@@ -15,6 +15,7 @@ import com.libraguard.model.FeedbackType;
 import com.libraguard.model.Member;
 import com.libraguard.model.Role;
 import com.libraguard.service.AdminAnalyticsService;
+import com.libraguard.service.AuditLogService;
 import com.libraguard.service.AuthService;
 import com.libraguard.service.BookService;
 import com.libraguard.service.FeedbackService;
@@ -46,6 +47,7 @@ public class ExtendedWebController {
     private final ReservationService reservationService;
     private final FeedbackService feedbackService;
     private final AdminAnalyticsService analyticsService;
+    private final AuditLogService auditLogService;
 
     public ExtendedWebController(
             AuthService authService,
@@ -54,7 +56,8 @@ public class ExtendedWebController {
             LoanService loanService,
             ReservationService reservationService,
             FeedbackService feedbackService,
-            AdminAnalyticsService analyticsService
+            AdminAnalyticsService analyticsService,
+            AuditLogService auditLogService
     ) {
         this.authService = authService;
         this.bookService = bookService;
@@ -63,6 +66,7 @@ public class ExtendedWebController {
         this.reservationService = reservationService;
         this.feedbackService = feedbackService;
         this.analyticsService = analyticsService;
+        this.auditLogService = auditLogService;
     }
 
     @GetMapping("/register")
@@ -317,6 +321,7 @@ public class ExtendedWebController {
             memberService.updateMemberStatus(member.getId(), true);
             feedbackService.respond(id, FeedbackStatus.RESOLVED,
                     "Üyeliğiniz yönetici tarafından aktif hale getirildi. Artık kitap ödünç alabilirsiniz.");
+            auditLogService.record("admin", "UYE_AKTIF", member.getFullName(), "Pasif üyelik aktivasyon talebi onaylandı");
             redirectAttributes.addFlashAttribute("successMessage",
                     member.getFullName() + " aktif hale getirildi ve talebi çözüldü olarak işaretlendi.");
         } catch (BusinessRuleException | ResourceNotFoundException ex) {
@@ -350,6 +355,8 @@ public class ExtendedWebController {
                 }
             }
             authService.changeRole(id, role);
+            auditLogService.record(auth != null ? auth.getName() : "admin", "ROL_DEGISIKLIGI",
+                    "Kullanıcı #" + id, "Yeni rol: " + role.name());
             redirectAttributes.addFlashAttribute("successMessage", "Kullanıcı rolü güncellendi.");
         } catch (ResourceNotFoundException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -397,6 +404,8 @@ public class ExtendedWebController {
     ) {
         try {
             BookResponse updated = bookService.restockBook(id, addCopies);
+            auditLogService.record("admin", "STOK_ARTIRIM", updated.title(),
+                    "+" + addCopies + " kopya eklendi (Toplam: " + updated.totalCopies() + ")");
             redirectAttributes.addFlashAttribute(
                     "successMessage",
                     "'" + updated.title() + "' için +" + addCopies + " kopya eklendi (Yeni rafta: " + updated.availableCopies() + ")."
@@ -465,12 +474,25 @@ public class ExtendedWebController {
     ) {
         try {
             feedbackService.respond(id, status, adminReply);
+            auditLogService.record("admin", "GERI_BILDIRIM_YANIT", "Bildirim #" + id, "Durum: " + status.name());
             redirectAttributes.addFlashAttribute("successMessage", "Geri bildirim yanıtı ve durumu güncellendi.");
         } catch (ResourceNotFoundException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         String safeTab = ("complaints".equals(tab) || "suggestions".equals(tab)) ? tab : "all";
         return "redirect:/admin/feedback?tab=" + safeTab;
+    }
+
+    @GetMapping("/admin/audit-logs")
+    public String adminAuditLogsPage(
+            @RequestParam(required = false) String action,
+            Authentication auth,
+            Model model
+    ) {
+        populateUser(model, auth, "admin-audit-logs");
+        model.addAttribute("logs", auditLogService.listRecent(action));
+        model.addAttribute("selectedAction", action == null ? "" : action);
+        return "admin-audit-logs";
     }
 
     @GetMapping("/access-denied")

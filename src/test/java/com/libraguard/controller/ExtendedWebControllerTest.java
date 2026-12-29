@@ -283,4 +283,12 @@ class ExtendedWebControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books"));
     }
+
+    @Test
+    @WithMockUser(username = "admin_w", roles = "ADMIN")
+    void adminCanViewAuditLogsPage() throws Exception {
+        mockMvc.perform(get("/admin/audit-logs"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("İşlem Geçmişi")));
+    }
 }

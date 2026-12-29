@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İşlem Geçmişi (Audit Log) | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>İşlem Geçmişi (Audit Log)</h1>
+            <p class="page-subtitle">Sistemdeki kritik yönetici işlemlerinin tarih, kullanıcı ve detay kayıtları</p>
+        </div>
+    </div>
+
+    <section class="card">
+        <form th:action="@{/admin/audit-logs}" method="get" class="filter-bar">
+            <select name="action">
+                <option value="">Tüm İşlem Türleri</option>
+                <option value="STOK_ARTIRIM" th:selected="${selectedAction == 'STOK_ARTIRIM'}">Stok Artırımı</option>
+                <option value="ROL_DEGISIKLIGI" th:selected="${selectedAction == 'ROL_DEGISIKLIGI'}">Rol Değişikliği</option>
+                <option value="UYE_AKTIF" th:selected="${selectedAction == 'UYE_AKTIF'}">Üye Aktifleştirme</option>
+                <option value="GERI_BILDIRIM_YANIT" th:selected="${selectedAction == 'GERI_BILDIRIM_YANIT'}">Geri Bildirim Yanıtı</option>
+                <option value="SISTEM_BASLATMA" th:selected="${selectedAction == 'SISTEM_BASLATMA'}">Sistem Başlatma</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filtrele</button>
+            <a th:href="@{/admin/audit-logs}" class="btn btn-secondary">Temizle</a>
+        </form>
+
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(logs)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Kullanıcı</th>
+                    <th>İşlem</th>
+                    <th>Hedef</th>
+                    <th>Detay</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}">2026-12-29 12:00</td>
+                    <td><strong th:text="${log.actor}">admin</strong></td>
+                    <td><span class="badge badge-info" th:text="${log.action}">ISLEM</span></td>
+                    <td th:text="${log.target}">Hedef</td>
+                    <td th:text="${log.details}">Detay</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(logs)}" class="page-subtitle">Bu filtreye uygun işlem kaydı bulunmuyor.</p>
+    </section>
+</main>
+</body>
+</html>
