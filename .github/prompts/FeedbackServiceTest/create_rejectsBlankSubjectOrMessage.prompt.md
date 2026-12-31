@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `create_rejectsBlankSubjectOrMessage` davranışını doğrula (create rejects Blank Subject Or Message).
 
 - Konum: `FeedbackServiceTest`
-- Dosya: [FeedbackServiceTest.java](../../../src/test/java/com/libraguard/service/FeedbackServiceTest.java)
+- Dosya: [FeedbackServiceTest.java](../../../src/test/java/com/libraguard/unit/FeedbackServiceTest.java)
 - Metot: `void create_rejectsBlankSubjectOrMessage()`
 
 ## Bağlam

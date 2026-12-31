@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `respond_throwsWhenNotFound` davranışını doğrula (respond throws When Not Found).
 
 - Konum: `FeedbackServiceTest`
-- Dosya: [FeedbackServiceTest.java](../../../src/test/java/com/libraguard/service/FeedbackServiceTest.java)
+- Dosya: [FeedbackServiceTest.java](../../../src/test/java/com/libraguard/unit/FeedbackServiceTest.java)
 - Metot: `void respond_throwsWhenNotFound()`
 
 ## Bağlam

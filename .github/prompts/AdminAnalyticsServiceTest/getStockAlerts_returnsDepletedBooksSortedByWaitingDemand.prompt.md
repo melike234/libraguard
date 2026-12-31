@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `getStockAlerts_returnsDepletedBooksSortedByWaitingDemand` davranışını doğrula (get Stock Alerts returns Depleted Books Sorted By Waiting Demand).
 
 - Konum: `AdminAnalyticsServiceTest`
-- Dosya: [AdminAnalyticsServiceTest.java](../../../src/test/java/com/libraguard/service/AdminAnalyticsServiceTest.java)
+- Dosya: [AdminAnalyticsServiceTest.java](../../../src/test/java/com/libraguard/unit/AdminAnalyticsServiceTest.java)
 - Metot: `void getStockAlerts_returnsDepletedBooksSortedByWaitingDemand()`
 
 ## Bağlam

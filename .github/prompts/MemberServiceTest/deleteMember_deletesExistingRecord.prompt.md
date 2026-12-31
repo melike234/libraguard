@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `deleteMember_deletesExistingRecord` davranışını doğrula (delete Member deletes Existing Record).
 
 - Konum: `MemberServiceTest`
-- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/service/MemberServiceTest.java)
+- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/unit/MemberServiceTest.java)
 - Metot: `void deleteMember_deletesExistingRecord()`
 
 ## Bağlam

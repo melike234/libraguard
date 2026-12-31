@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `getLoanById_throwsWhenNotFound` davranışını doğrula (get Loan By Id throws When Not Found).
 
 - Konum: `LoanServiceTest`
-- Dosya: [LoanServiceTest.java](../../../src/test/java/com/libraguard/service/LoanServiceTest.java)
+- Dosya: [LoanServiceTest.java](../../../src/test/java/com/libraguard/unit/LoanServiceTest.java)
 - Metot: `void getLoanById_throwsWhenNotFound()`
 
 ## Bağlam

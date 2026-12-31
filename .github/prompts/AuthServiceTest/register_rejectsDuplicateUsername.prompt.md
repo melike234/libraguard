@@ -12,7 +12,7 @@ Spring Boot, Spring Security ve JUnit 5/Mockito konusunda deneyimli bir test mü
 `register_rejectsDuplicateUsername` davranışını doğrula (register rejects Duplicate Username).
 
 - Konum: `AuthServiceTest`
-- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/service/AuthServiceTest.java)
+- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/unit/AuthServiceTest.java)
 - Metot: `void register_rejectsDuplicateUsername()`
 
 ## Bağlam

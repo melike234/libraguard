@@ -12,7 +12,7 @@ JUnit 5 ve sınır değer analizi konusunda deneyimli bir test mühendisisin.
 `calculateFine_returnsZeroWithinFourteenDays` davranışını doğrula (calculate Fine returns Zero Within Fourteen Days).
 
 - Konum: `LibraryPolicyTest`
-- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/service/LibraryPolicyTest.java)
+- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/unit/LibraryPolicyTest.java)
 - Metot: `void calculateFine_returnsZeroWithinFourteenDays()`
 
 ## Bağlam

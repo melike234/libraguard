@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `createMember_normalizesEmailAndDefaultsActiveToTrue` davranışını doğrula (create Member normalizes Email And Defaults Active To True).
 
 - Konum: `MemberServiceTest`
-- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/service/MemberServiceTest.java)
+- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/unit/MemberServiceTest.java)
 - Metot: `void createMember_normalizesEmailAndDefaultsActiveToTrue()`
 
 ## Bağlam

@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `returnBook_rejectsAlreadyReturnedLoan` davranışını doğrula (return Book rejects Already Returned Loan).
 
 - Konum: `LoanServiceTest`
-- Dosya: [LoanServiceTest.java](../../../src/test/java/com/libraguard/service/LoanServiceTest.java)
+- Dosya: [LoanServiceTest.java](../../../src/test/java/com/libraguard/unit/LoanServiceTest.java)
 - Metot: `void returnBook_rejectsAlreadyReturnedLoan()`
 
 ## Bağlam

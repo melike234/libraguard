@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `getMemberById_throwsWhenNotFound` davranışını doğrula (get Member By Id throws When Not Found).
 
 - Konum: `MemberServiceTest`
-- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/service/MemberServiceTest.java)
+- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/unit/MemberServiceTest.java)
 - Metot: `void getMemberById_throwsWhenNotFound()`
 
 ## Bağlam

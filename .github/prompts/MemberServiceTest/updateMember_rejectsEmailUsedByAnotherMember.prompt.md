@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `updateMember_rejectsEmailUsedByAnotherMember` davranışını doğrula (update Member rejects Email Used By Another Member).
 
 - Konum: `MemberServiceTest`
-- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/service/MemberServiceTest.java)
+- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/unit/MemberServiceTest.java)
 - Metot: `void updateMember_rejectsEmailUsedByAnotherMember()`
 
 ## Bağlam

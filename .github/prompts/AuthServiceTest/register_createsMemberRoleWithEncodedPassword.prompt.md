@@ -12,7 +12,7 @@ Spring Boot, Spring Security ve JUnit 5/Mockito konusunda deneyimli bir test mü
 `register_createsMemberRoleWithEncodedPassword` davranışını doğrula (register creates Member Role With Encoded Password).
 
 - Konum: `AuthServiceTest`
-- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/service/AuthServiceTest.java)
+- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/unit/AuthServiceTest.java)
 - Metot: `void register_createsMemberRoleWithEncodedPassword()`
 
 ## Bağlam

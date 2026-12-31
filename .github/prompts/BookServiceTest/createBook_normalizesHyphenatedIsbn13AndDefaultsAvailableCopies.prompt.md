@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `createBook_normalizesHyphenatedIsbn13AndDefaultsAvailableCopies` davranışını doğrula (create Book normalizes Hyphenated Isbn13 And Defaults Available Copies).
 
 - Konum: `BookServiceTest`
-- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/service/BookServiceTest.java)
+- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/unit/BookServiceTest.java)
 - Metot: `void createBook_normalizesHyphenatedIsbn13AndDefaultsAvailableCopies()`
 
 ## Bağlam

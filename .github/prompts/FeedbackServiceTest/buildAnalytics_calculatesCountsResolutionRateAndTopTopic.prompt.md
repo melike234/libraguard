@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `buildAnalytics_calculatesCountsResolutionRateAndTopTopic` davranışını doğrula (build Analytics calculates Counts Resolution Rate And Top Topic).
 
 - Konum: `FeedbackServiceTest`
-- Dosya: [FeedbackServiceTest.java](../../../src/test/java/com/libraguard/service/FeedbackServiceTest.java)
+- Dosya: [FeedbackServiceTest.java](../../../src/test/java/com/libraguard/unit/FeedbackServiceTest.java)
 - Metot: `void buildAnalytics_calculatesCountsResolutionRateAndTopTopic()`
 
 ## Bağlam

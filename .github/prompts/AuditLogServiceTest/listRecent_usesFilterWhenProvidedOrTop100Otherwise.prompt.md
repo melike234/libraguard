@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `listRecent_usesFilterWhenProvidedOrTop100Otherwise` davranışını doğrula (list Recent uses Filter When Provided Or Top100 Otherwise).
 
 - Konum: `AuditLogServiceTest`
-- Dosya: [AuditLogServiceTest.java](../../../src/test/java/com/libraguard/service/AuditLogServiceTest.java)
+- Dosya: [AuditLogServiceTest.java](../../../src/test/java/com/libraguard/unit/AuditLogServiceTest.java)
 - Metot: `void listRecent_usesFilterWhenProvidedOrTop100Otherwise()`
 
 ## Bağlam

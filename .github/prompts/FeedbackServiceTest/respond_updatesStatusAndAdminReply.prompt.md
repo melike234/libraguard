@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `respond_updatesStatusAndAdminReply` davranışını doğrula (respond updates Status And Admin Reply).
 
 - Konum: `FeedbackServiceTest`
-- Dosya: [FeedbackServiceTest.java](../../../src/test/java/com/libraguard/service/FeedbackServiceTest.java)
+- Dosya: [FeedbackServiceTest.java](../../../src/test/java/com/libraguard/unit/FeedbackServiceTest.java)
 - Metot: `void respond_updatesStatusAndAdminReply()`
 
 ## Bağlam

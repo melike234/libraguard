@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `updateBook_rejectsTotalBelowBorrowedCount` davranışını doğrula (update Book rejects Total Below Borrowed Count).
 
 - Konum: `BookServiceTest`
-- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/service/BookServiceTest.java)
+- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/unit/BookServiceTest.java)
 - Metot: `void updateBook_rejectsTotalBelowBorrowedCount()`
 
 ## Bağlam

@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `reserveBook_rejectsWhenAlreadyBorrowedBySameMember` davranışını doğrula (reserve Book rejects When Already Borrowed By Same Member).
 
 - Konum: `ReservationServiceTest`
-- Dosya: [ReservationServiceTest.java](../../../src/test/java/com/libraguard/service/ReservationServiceTest.java)
+- Dosya: [ReservationServiceTest.java](../../../src/test/java/com/libraguard/unit/ReservationServiceTest.java)
 - Metot: `void reserveBook_rejectsWhenAlreadyBorrowedBySameMember()`
 
 ## Bağlam

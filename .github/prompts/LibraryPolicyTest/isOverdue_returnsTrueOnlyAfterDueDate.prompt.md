@@ -12,7 +12,7 @@ JUnit 5 ve sınır değer analizi konusunda deneyimli bir test mühendisisin.
 `isOverdue_returnsTrueOnlyAfterDueDate` davranışını doğrula (is Overdue returns True Only After Due Date).
 
 - Konum: `LibraryPolicyTest`
-- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/service/LibraryPolicyTest.java)
+- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/unit/LibraryPolicyTest.java)
 - Metot: `void isOverdue_returnsTrueOnlyAfterDueDate()`
 
 ## Bağlam

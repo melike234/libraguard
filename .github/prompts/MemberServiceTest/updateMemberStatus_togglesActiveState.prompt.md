@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `updateMemberStatus_togglesActiveState` davranışını doğrula (update Member Status toggles Active State).
 
 - Konum: `MemberServiceTest`
-- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/service/MemberServiceTest.java)
+- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/unit/MemberServiceTest.java)
 - Metot: `void updateMemberStatus_togglesActiveState()`
 
 ## Bağlam

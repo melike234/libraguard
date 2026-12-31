@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `deleteBook_deletesWhenAllCopiesAvailable` davranışını doğrula (delete Book deletes When All Copies Available).
 
 - Konum: `BookServiceTest`
-- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/service/BookServiceTest.java)
+- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/unit/BookServiceTest.java)
 - Metot: `void deleteBook_deletesWhenAllCopiesAvailable()`
 
 ## Bağlam

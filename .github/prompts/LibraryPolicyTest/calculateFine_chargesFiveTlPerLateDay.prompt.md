@@ -12,7 +12,7 @@ JUnit 5 ve sınır değer analizi konusunda deneyimli bir test mühendisisin.
 `calculateFine_chargesFiveTlPerLateDay` davranışını doğrula (calculate Fine charges Five Tl Per Late Day).
 
 - Konum: `LibraryPolicyTest`
-- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/service/LibraryPolicyTest.java)
+- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/unit/LibraryPolicyTest.java)
 - Metot: `void calculateFine_chargesFiveTlPerLateDay()`
 
 ## Bağlam

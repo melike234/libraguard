@@ -12,7 +12,7 @@ JUnit 5 ve sınır değer analizi konusunda deneyimli bir test mühendisisin.
 `calculateFine_capsAtOneHundredFiftyTl` davranışını doğrula (calculate Fine caps At One Hundred Fifty Tl).
 
 - Konum: `LibraryPolicyTest`
-- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/service/LibraryPolicyTest.java)
+- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/unit/LibraryPolicyTest.java)
 - Metot: `void calculateFine_capsAtOneHundredFiftyTl()`
 
 ## Bağlam

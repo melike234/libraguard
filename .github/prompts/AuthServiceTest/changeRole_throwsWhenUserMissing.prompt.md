@@ -12,7 +12,7 @@ Spring Boot, Spring Security ve JUnit 5/Mockito konusunda deneyimli bir test mü
 `changeRole_throwsWhenUserMissing` davranışını doğrula (change Role throws When User Missing).
 
 - Konum: `AuthServiceTest`
-- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/service/AuthServiceTest.java)
+- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/unit/AuthServiceTest.java)
 - Metot: `void changeRole_throwsWhenUserMissing()`
 
 ## Bağlam

@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `createBook_rejectsInvalidIsbnLengthOrLetters` davranışını doğrula (create Book rejects Invalid Isbn Length Or Letters).
 
 - Konum: `BookServiceTest`
-- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/service/BookServiceTest.java)
+- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/unit/BookServiceTest.java)
 - Metot: `void createBook_rejectsInvalidIsbnLengthOrLetters()`
 
 ## Bağlam

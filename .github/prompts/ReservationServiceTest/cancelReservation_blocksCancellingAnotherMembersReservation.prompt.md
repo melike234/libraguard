@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `cancelReservation_blocksCancellingAnotherMembersReservation` davranışını doğrula (cancel Reservation blocks Cancelling Another Members Reservation).
 
 - Konum: `ReservationServiceTest`
-- Dosya: [ReservationServiceTest.java](../../../src/test/java/com/libraguard/service/ReservationServiceTest.java)
+- Dosya: [ReservationServiceTest.java](../../../src/test/java/com/libraguard/unit/ReservationServiceTest.java)
 - Metot: `void cancelReservation_blocksCancellingAnotherMembersReservation()`
 
 ## Bağlam

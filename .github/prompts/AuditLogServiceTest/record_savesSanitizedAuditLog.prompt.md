@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `record_savesSanitizedAuditLog` davranışını doğrula (record saves Sanitized Audit Log).
 
 - Konum: `AuditLogServiceTest`
-- Dosya: [AuditLogServiceTest.java](../../../src/test/java/com/libraguard/service/AuditLogServiceTest.java)
+- Dosya: [AuditLogServiceTest.java](../../../src/test/java/com/libraguard/unit/AuditLogServiceTest.java)
 - Metot: `void record_savesSanitizedAuditLog()`
 
 ## Bağlam

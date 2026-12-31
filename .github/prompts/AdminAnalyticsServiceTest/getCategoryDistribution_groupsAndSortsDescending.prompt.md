@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `getCategoryDistribution_groupsAndSortsDescending` davranışını doğrula (get Category Distribution groups And Sorts Descending).
 
 - Konum: `AdminAnalyticsServiceTest`
-- Dosya: [AdminAnalyticsServiceTest.java](../../../src/test/java/com/libraguard/service/AdminAnalyticsServiceTest.java)
+- Dosya: [AdminAnalyticsServiceTest.java](../../../src/test/java/com/libraguard/unit/AdminAnalyticsServiceTest.java)
 - Metot: `void getCategoryDistribution_groupsAndSortsDescending()`
 
 ## Bağlam

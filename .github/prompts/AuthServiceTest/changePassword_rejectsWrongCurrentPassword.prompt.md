@@ -12,7 +12,7 @@ Spring Boot, Spring Security ve JUnit 5/Mockito konusunda deneyimli bir test mü
 `changePassword_rejectsWrongCurrentPassword` davranışını doğrula (change Password rejects Wrong Current Password).
 
 - Konum: `AuthServiceTest`
-- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/service/AuthServiceTest.java)
+- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/unit/AuthServiceTest.java)
 - Metot: `void changePassword_rejectsWrongCurrentPassword()`
 
 ## Bağlam

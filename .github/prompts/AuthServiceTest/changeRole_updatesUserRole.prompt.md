@@ -12,7 +12,7 @@ Spring Boot, Spring Security ve JUnit 5/Mockito konusunda deneyimli bir test mü
 `changeRole_updatesUserRole` davranışını doğrula (change Role updates User Role).
 
 - Konum: `AuthServiceTest`
-- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/service/AuthServiceTest.java)
+- Dosya: [AuthServiceTest.java](../../../src/test/java/com/libraguard/unit/AuthServiceTest.java)
 - Metot: `void changeRole_updatesUserRole()`
 
 ## Bağlam

@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `getBookById_throwsWhenNotFound` davranışını doğrula (get Book By Id throws When Not Found).
 
 - Konum: `BookServiceTest`
-- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/service/BookServiceTest.java)
+- Dosya: [BookServiceTest.java](../../../src/test/java/com/libraguard/unit/BookServiceTest.java)
 - Metot: `void getBookById_throwsWhenNotFound()`
 
 ## Bağlam

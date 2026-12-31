@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `borrowBook_rejectsMemberWithOverdueLoan` davranışını doğrula (borrow Book rejects Member With Overdue Loan).
 
 - Konum: `LoanServiceTest`
-- Dosya: [LoanServiceTest.java](../../../src/test/java/com/libraguard/service/LoanServiceTest.java)
+- Dosya: [LoanServiceTest.java](../../../src/test/java/com/libraguard/unit/LoanServiceTest.java)
 - Metot: `void borrowBook_rejectsMemberWithOverdueLoan()`
 
 ## Bağlam

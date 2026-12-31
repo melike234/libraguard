@@ -12,7 +12,7 @@ Spring Boot ve JUnit 5/Mockito konusunda deneyimli bir test mühendisisin.
 `updateMember_updatesFieldsAndPreservesStatusWhenActiveIsNull` davranışını doğrula (update Member updates Fields And Preserves Status When Active Is Null).
 
 - Konum: `MemberServiceTest`
-- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/service/MemberServiceTest.java)
+- Dosya: [MemberServiceTest.java](../../../src/test/java/com/libraguard/unit/MemberServiceTest.java)
 - Metot: `void updateMember_updatesFieldsAndPreservesStatusWhenActiveIsNull()`
 
 ## Bağlam

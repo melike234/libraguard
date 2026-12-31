@@ -12,7 +12,7 @@ JUnit 5 ve sınır değer analizi konusunda deneyimli bir test mühendisisin.
 `calculateDueDate_addsFourteenDays` davranışını doğrula (calculate Due Date adds Fourteen Days).
 
 - Konum: `LibraryPolicyTest`
-- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/service/LibraryPolicyTest.java)
+- Dosya: [LibraryPolicyTest.java](../../../src/test/java/com/libraguard/unit/LibraryPolicyTest.java)
 - Metot: `void calculateDueDate_addsFourteenDays()`
 
 ## Bağlam

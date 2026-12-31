@@ -220,11 +220,11 @@ python ai-agent/ai_performance_agent.py
 | Test Suite | Tests | Coverage & Regression Guards |
 |---|---:|---|
 | **[`LibraGuardApplicationTests.java`](src/test/java/com/libraguard/LibraGuardApplicationTests.java)** | 1 | Spring Boot context startup |
-| **[`BookServiceTest.java`](src/test/java/com/libraguard/service/BookServiceTest.java)** | 9 | ISBN 10/13 normalization, uniqueness, copy bounds, borrowed delete block |
-| **[`MemberServiceTest.java`](src/test/java/com/libraguard/service/MemberServiceTest.java)** | 8 | Email normalization, duplicate rejection, status toggle, CRUD |
-| **[`LibraryPolicyTest.java`](src/test/java/com/libraguard/service/LibraryPolicyTest.java)** | 5 | 14-day due date, 0 TL on-time, 5 TL/day, 150 TL cap, overdue boundary |
-| **[`LoanServiceTest.java`](src/test/java/com/libraguard/service/LoanServiceTest.java)** | 8 | Stock 0, inactive/overdue/max-3 blocks, late fine, double return block |
-| **[`AuthServiceTest.java`](src/test/java/com/libraguard/service/AuthServiceTest.java)** | 6 | Registration (`MEMBER` + BCrypt), duplicate username/email, role & password change |
+| **[`BookServiceTest.java`](src/test/java/com/libraguard/unit/BookServiceTest.java)** | 9 | ISBN 10/13 normalization, uniqueness, copy bounds, borrowed delete block |
+| **[`MemberServiceTest.java`](src/test/java/com/libraguard/unit/MemberServiceTest.java)** | 8 | Email normalization, duplicate rejection, status toggle, CRUD |
+| **[`LibraryPolicyTest.java`](src/test/java/com/libraguard/unit/LibraryPolicyTest.java)** | 5 | 14-day due date, 0 TL on-time, 5 TL/day, 150 TL cap, overdue boundary |
+| **[`LoanServiceTest.java`](src/test/java/com/libraguard/unit/LoanServiceTest.java)** | 8 | Stock 0, inactive/overdue/max-3 blocks, late fine, double return block |
+| **[`AuthServiceTest.java`](src/test/java/com/libraguard/unit/AuthServiceTest.java)** | 6 | Registration (`MEMBER` + BCrypt), duplicate username/email, role & password change |
 | **[`AiGeneratedGapTest.java`](src/test/java/com/libraguard/ai/AiGeneratedGapTest.java)** | 2 | AI-generated JaCoCo gap boundary tests (`com.libraguard.ai`) |
 | **[`AuthAndRbacControllerTest.java`](src/test/java/com/libraguard/controller/AuthAndRbacControllerTest.java)** | 6 | Real HTTP Basic `401`, `403`, `200`, `201`, `409` across all 3 roles + no password leak |
 | **[`BookControllerTest.java`](src/test/java/com/libraguard/controller/BookControllerTest.java)** | 3 | `/api/books` CRUD, search/filter, `400/404/409`, `/v3/api-docs` |
