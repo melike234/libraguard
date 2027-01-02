@@ -105,11 +105,14 @@ public class WebController {
         if (auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
             var categoryDist = analyticsService.getCategoryDistribution();
             var topBooks = analyticsService.getTopDemandedBooks(7);
+            var topFavorites = analyticsService.getTopFavoritedBooks(6);
             model.addAttribute("stockAlerts", analyticsService.getStockAlerts());
             model.addAttribute("categoryLabels", List.copyOf(categoryDist.keySet()));
             model.addAttribute("categoryValues", List.copyOf(categoryDist.values()));
             model.addAttribute("topBookLabels", List.copyOf(topBooks.keySet()));
             model.addAttribute("topBookValues", List.copyOf(topBooks.values()));
+            model.addAttribute("topFavLabels", List.copyOf(topFavorites.keySet()));
+            model.addAttribute("topFavValues", List.copyOf(topFavorites.values()));
             model.addAttribute("feedbackAnalytics", feedbackService.buildAnalytics());
         }
 

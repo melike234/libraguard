@@ -93,6 +93,18 @@ class BookServiceTest {
                 .isInstanceOf(DuplicateResourceException.class);
     }
 
+    // Test: Aynı isimle ikinci kitabın eklenemediğini test eder.
+    @Test
+    void createBook_rejectsDuplicateTitle() {
+        BookRequest req = new BookRequest("  Dune  ", "Frank Herbert", "9780000000099", "Bilim Kurgu", 2, 2);
+        when(bookRepository.existsByIsbn("9780000000099")).thenReturn(false);
+        when(bookRepository.existsByTitleIgnoreCase("Dune")).thenReturn(true);
+
+        assertThatThrownBy(() -> bookService.createBook(req))
+                .isInstanceOf(DuplicateResourceException.class)
+                .hasMessageContaining("Dune");
+    }
+
     // Test: Müsait kopya sayısının toplam kopyadan büyük olamadığını test eder.
     @Test
     void createBook_rejectsAvailableGreaterThanTotal() {

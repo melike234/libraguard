@@ -22,10 +22,27 @@
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
     <section class="stats-grid">
-        <div class="stat-card"><div class="stat-label">Kitap Çeşidi</div><div class="stat-value" th:text="${totalBooks}">0</div></div>
-        <div class="stat-card accent-indigo"><div class="stat-label">Toplam / Rafta Kopya</div><div class="stat-value" th:text="${totalCopies + ' / ' + availableCopies}">0 / 0</div></div>
-        <div class="stat-card accent-green"><div class="stat-label">Ödünçte Kopya</div><div class="stat-value" th:text="${borrowedCopies}">0</div></div>
-        <a th:href="@{/loans/overdue}" class="stat-card stat-card-link accent-red"><span class="stat-arrow">↗</span><div class="stat-label">Gecikmiş / Ceza</div><div class="stat-value danger" th:text="${overdueCount + ' · ' + totalFines + ' TL'}">0</div></a>
+        <div class="stat-card">
+            <div class="stat-label">Kitap Çeşidi</div>
+            <div class="stat-value" th:text="${totalBooks}">0</div>
+            <div class="stat-sub">Katalogdaki benzersiz kitap</div>
+        </div>
+        <div class="stat-card accent-indigo">
+            <div class="stat-label">Rafta Hazır</div>
+            <div class="stat-value" th:text="${availableCopies}">0</div>
+            <div class="stat-sub" th:text="${'Toplam ' + totalCopies + ' kopya'}">0 kopya</div>
+        </div>
+        <div class="stat-card accent-green">
+            <div class="stat-label">Ödünçte</div>
+            <div class="stat-value" th:text="${borrowedCopies}">0</div>
+            <div class="stat-sub">Üyelerdeki kopya sayısı</div>
+        </div>
+        <a th:href="@{/loans/overdue}" class="stat-card stat-card-link accent-red">
+            <span class="stat-arrow">↗</span>
+            <div class="stat-label">Gecikmiş</div>
+            <div class="stat-value danger" th:text="${overdueCount}">0</div>
+            <div class="stat-sub" th:text="${'Toplam ' + totalFines + ' TL ceza'}">0 TL ceza</div>
+        </a>
     </section>
 
     <section class="charts-grid">
@@ -39,27 +56,25 @@
         </div>
     </section>
 
-    <section class="card stock-alert-card" th:if="${!#lists.isEmpty(stockAlerts)}">
-        <div class="section-head-row">
-            <h2>Stok Artırım Uyarıları (<span th:text="${#lists.size(stockAlerts)}">0</span>)</h2>
-            <span class="badge badge-warning">Yüksek Talep / Tükenenler</span>
+    <section class="card" th:if="${!#lists.isEmpty(topFavLabels)}">
+        <div class="section-head-row" style="margin-bottom: 14px;">
+            <h2>♥ En Çok Favorilenen Kitaplar</h2>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Çoktan aza sıralı</span>
         </div>
-        <div class="stock-alert-list">
-            <div class="stock-alert-item" th:each="alert : ${stockAlerts}">
-                <div>
-                    <div class="stock-alert-title" th:text="${alert.title + ' — ' + alert.author}">Kitap</div>
-                    <div class="stock-alert-meta">
-                        <span class="badge badge-danger" th:text="${alert.reason}">Stok tükendi</span>
-                        <span th:text="${'Toplam: ' + alert.totalCopies + ' · Rafta: ' + alert.availableCopies + ' · Ödünç: ' + alert.loanCount}">Detay</span>
-                    </div>
+        <div class="topic-bars">
+            <div class="topic-bar-row" th:each="label, st : ${topFavLabels}"
+                 th:with="val=${topFavValues[st.index]}, maxVal=${topFavValues[0] > 0 ? topFavValues[0] : 1}">
+                <div class="topic-bar-label" style="min-width: 210px;">
+                    <strong style="color: #fb7185; margin-right: 8px;" th:text="${'#' + (st.index + 1)}">#1</strong>
+                    <span th:text="${label}">Kitap</span>
                 </div>
-                <form th:action="@{/admin/books/{id}/restock(id=${alert.bookId})}" method="post"
-                      class="inline-form" style="display:flex; align-items:center; gap:8px;">
-                    <input type="hidden" name="redirectTo" value="/admin/reports">
-                    <input type="number" name="addCopies" min="1" max="50" required
-                           placeholder="Adet" style="width:84px; padding:7px 10px;">
-                    <button type="submit" class="btn btn-primary btn-sm">Stok Ekle</button>
-                </form>
+                <div class="topic-bar-track">
+                    <div class="topic-bar-fill"
+                         style="background: linear-gradient(90deg, #f43f5e, #fb7185);"
+                         th:styleappend="${'; width:' + (val * 100 / maxVal) + '%'}"></div>
+                </div>
+                <div class="topic-bar-count" style="min-width: 82px; text-align: right; color: #fda4af; font-weight: 600;"
+                     th:text="${val + ' beğeni'}">0 beğeni</div>
             </div>
         </div>
     </section>

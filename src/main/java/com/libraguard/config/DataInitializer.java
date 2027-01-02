@@ -251,7 +251,82 @@ public class DataInitializer implements CommandLineRunner {
                             "Sadelik, karmaşıklığı ortadan kaldırmanın en yüksek biçimidir."),
                     new Book("Elon Musk", "Ashlee Vance", "9780062301253", "Biyografi", 3, 3,
                             "Elektrikli araçlar, uzay taşımacılığı ve yenilenebilir enerji alanlarındaki yüksek riskli mühendislik girişimlerinin öyküsü.",
-                            "Bir şey yeterince önemliyse, ihtimaller aleyhine olsa bile denemelisin.")
+                            "Bir şey yeterince önemliyse, ihtimaller aleyhine olsa bile denemelisin."),
+                    new Book("Sunguroğlu", "Yavuz Bahadıroğlu", "9786051834245", "Tarih", 3, 3,
+                            "Osmanlı'nın kuruluş ve yükseliş dönemlerinde cesaret, sadakat ve adalet uğruna verilen mücadeleyi anlatan tarihi roman.",
+                            "Tarihini bilmeyen milletler, yarınlarını başkalarının kalemiyle yazmak zorunda kalır."),
+                    new Book("İslam'ın Kızına", "İhsan Şenocak", "9786056608148", "Din & Kültür", 3, 3,
+                            "Modern çağda kimlik, ahlak, aile ve manevi duruş üzerine kaleme alınmış rehber niteliğinde denemeler.",
+                            "İnsanı yücelten şey dış görünüş değil, kalbinde taşıdığı vakar ve istikamettir."),
+                    new Book("Osmanlı Tarihi", "Kadir Mısıroğlu", "9789755800714", "Tarih", 2, 2,
+                            "Osmanlı Devleti'nin siyasi, idari ve kültürel dönüm noktalarını ele alan kapsamlı tarih incelemesi.",
+                            "Geçmişin tecrübesi, bugünün ufkunu aydınlatan en güçlü meşaledir."),
+                    new Book("Şahbaba", "Murat Bardakçı", "9786257231251", "Tarih", 3, 3,
+                            "Son Osmanlı padişahı Sultan Vahdeddin'in hayatını, belgeler ve arşiv kayıtları ışığında inceleyen tarih eseri.",
+                            "Tarih, rivayetlerle değil sağlam arşiv belgeleriyle okunduğunda gerçek yüzünü gösterir."),
+                    new Book("İhyau Ulumi'd-Din", "İmam Gazali", "9786053021216", "Din & Kültür", 3, 3,
+                            "İslam düşünce geleneğinin en etkili klasiklerinden; ibadet, ahlak, kalp temizliği ve hikmet üzerine başyapıt.",
+                            "İlim amel ile birleşmediğinde yük olur; hikmet ise kalbi dirilten nurdur."),
+                    new Book("Mesnevi'den Seçmeler", "Mevlana Celaleddin Rumi", "9786054401840", "Tasavvuf", 4, 4,
+                            "İnsan, sevgi, sabır ve hakikat arayışını hikâyelerle anlatan dünya tasavvuf edebiyatının zirve eseri.",
+                            "Ne olursan ol yine gel; umutsuzluk dergâhı değildir burası."),
+                    new Book("Yunus Emre Divanı", "Yunus Emre", "9789759954949", "Tasavvuf", 4, 4,
+                            "Anadolu Türkçesinin duru sesiyle gönül kırmamayı, sevgiyi ve tevazuyu işleyen ölümsüz şiirler.",
+                            "Sevelim, sevilelim; bu dünya kimseye kalmaz."),
+                    new Book("Bu Zamanın Sabrı", "Nurettin Yıldız", "9786056139109", "Din & Kültür", 3, 3,
+                            "Hızlı ve yoğun modern hayatta sabır, sorumluluk ve manevi denge üzerine pratik tavsiyeler.",
+                            "Sabır beklemek değil, zorluk karşısında çizgini bozmadan yürümeye devam etmektir."),
+                    new Book("Aşk Neden Can Yakar?", "Mehmet Yıldız", "9786050842807", "Kişisel Gelişim", 4, 4,
+                            "Gençlere yönelik samimi üslubuyla sevgi, bağlılık, kalp dinginliği ve anlam arayışı üzerine sohbetler.",
+                            "Gerçek huzur, geçici heveslerde değil kalbin asıl sahibine yöneldiğinde bulunur."),
+                    new Book("Mükemmeliyetçi Türk Mutfağı", "Nevin Halıcı", "9789753296526", "Gastronomi", 3, 3,
+                            "Türk mutfak kültürünün köklü tariflerini, pişirme tekniklerini ve yöresel inceliklerini aktaran temel kaynak.",
+                            "İyi bir yemek sabırla, özenle ve malzemenin hakkını vererek pişer."),
+                    new Book("500 Yıllık Osmanlı Mutfağı", "Marianna Yerasimos", "9789752301115", "Gastronomi", 3, 3,
+                            "Saray defterlerinden derlenen özgün tariflerle Osmanlı mutfağının beş asırlık zengin gastronomi mirası.",
+                            "Bir medeniyetin inceliği, kurduğu sofraların çeşitliliğinde ve adabında saklıdır."),
+                    new Book("Anadolu Halk Mutfağı", "Adnan Şahin", "9780000750012", "Gastronomi", 2, 2,
+                            "Anadolu'nun dört bir yanından unutulmaya yüz tutmuş yöresel yemekleri ve sofra hikâyelerini derler.",
+                            "Her yörenin tenceresinde o toprağın iklimi, emeği ve hafızası kaynar."),
+                    new Book("Ömür Akkor ile Komili Lezzet Seyahatnamesi", "Ömür Akkor", "9780000750029", "Gastronomi", 3, 3,
+                            "Türkiye'nin kadim şehirlerinde zeytinyağı, yerel üreticiler ve tarihi mutfak durakları üzerine lezzet yolculuğu.",
+                            "Lezzet, yalnızca damakta değil yolda tanınan insanların hikâyesinde büyür."),
+                    new Book("Refika'nın Mutfağı", "Refika Birgül", "9789752307056", "Gastronomi", 4, 4,
+                            "Geleneksel tatları pratik, yaratıcı ve çağdaş dokunuşlarla buluşturan neşeli ev mutfağı rehberi.",
+                            "Mutfak, paylaşmanın ve yaratıcılığın en sıcak atölyesidir."),
+                    new Book("Sade", "Aydan Üstkanat", "9780000750036", "Gastronomi", 3, 3,
+                            "Mevsimsel, doğal ve yalın malzemelerle sağlıklı, dengeli ve estetik sofralar kurmanın sırları.",
+                            "Doğal malzeme kendi sesini en iyi sadelik içinde duyurur."),
+                    new Book("Tencere Yemeği", "Emine Beder", "9789751026637", "Gastronomi", 3, 3,
+                            "Ev mutfağının vazgeçilmezi sulu yemekler, zeytinyağlılar ve klasik tencere tarifleri koleksiyonu.",
+                            "Ev sıcaklığını en güzel anlatan koku, kısık ateşte pişen bir tencere yemeğidir."),
+                    new Book("Açık Mutfak", "Bengi Kurtcebe", "9780000750043", "Gastronomi", 3, 3,
+                            "Modern ev aşçıları için adım adım anlatımlı, pratik ve ilham verici günlük mutfak tarifleri.",
+                            "Yemek yapmak kurallardan korkmadan denedikçe keyfe dönüşür."),
+                    new Book("Ekmek", "Aydan Üstkanat", "9789752122741", "Gastronomi", 2, 2,
+                            "Ekşi maya, un çeşitleri, fermantasyon ve evde taş fırın tadında ekmek yapımının tüm incelikleri.",
+                            "Un, su, tuz ve zaman bir araya geldiğinde sabrın en güzel meyvesi doğar."),
+                    new Book("Cafe Fernando - Bir Pasta Yapmışım", "Cenk Sönmezsoy", "9786055134471", "Gastronomi", 3, 3,
+                            "Ödüllü pasta ve tatlı tariflerini bilimsel ölçüler, püf noktaları ve öykülerle sunan kült pastacılık kitabı.",
+                            "Pastacılık, hassas ölçünün sanatla buluştuğu sabırlı bir zanaattır."),
+                    new Book("Tart ve Kiş", "Michel Roux", "9780470421345", "Gastronomi", 2, 2,
+                            "Michelin yıldızlı şef Michel Roux'dan tatlı ve tuzlu tart hamurları ile klasik kiş teknikleri.",
+                            "Kusursuz bir tartın sırrı, soğuk tereyağı ve acele etmeyen ellerdir."),
+                    new Book("Tatlı Tuzlu Hamur İşleri", "Sahrap Soysal", "9789759915414", "Gastronomi", 3, 3,
+                            "Börekten poğaçaya, şerbetli tatlılardan çay saati ikramlarına Türk hamur işi geleneğinin seçkin tarifleri.",
+                            "Misafire açılan sofranın bereketi, özenle yoğrulmuş hamurda saklıdır."),
+                    new Book("On Food and Cooking (Yemek ve Pişirme Üzerine)", "Harold McGee", "9780684800011", "Gastronomi", 2, 2,
+                            "Pişirme sırasında gıdalarda gerçekleşen kimyasal ve fiziksel dönüşümleri açıklayan gastronomi biliminin başyapıtı.",
+                            "Nedenini anladığında her tarifin ustası olursun."),
+                    new Book("Gülbeşeker - Türk Tatlıları Tarihi", "Priscilla Mary Işın", "9789750814990", "Gastronomi", 2, 2,
+                            "Helvadan baklavaya, şerbetlerden lokuma Türk tatlı kültürünün yüzyıllar içindeki tarihsel gelişimini anlatır.",
+                            "Tatlılarımız, bayramların ve kutlamaların kuşaktan kuşağa aktarılan mirasıdır."),
+                    new Book("Sofra Sanatı", "Artun Ünsal", "9786051854731", "Gastronomi", 2, 2,
+                            "Yeme içme kültürünü tarih, sosyoloji ve Anadolu'nun zengin coğrafyasıyla harmanlayan kültür klasiği.",
+                            "Sofra yalnızca karın doyurulan yer değil, kültürün paylaşıldığı mekândır."),
+                    new Book("Lezzet", "Bob Holmes", "9780393244427", "Gastronomi", 3, 3,
+                            "Tat ve koku duyularımızın beynimizle nasıl çalıştığını ve lezzeti nasıl algıladığımızı anlatan popüler bilim kitabı.",
+                            "Lezzet, dilimizden çok burnumuzda ve hafızamızda şekillenir.")
             );
 
             List<Book> allBooks = new java.util.ArrayList<>();
@@ -260,6 +335,23 @@ public class DataInitializer implements CommandLineRunner {
                     dune, simyaci, atomik, designPatterns, sofie, fahrenheit
             ));
             allBooks.addAll(extraBooks);
+
+            // En cok favorilenen kitaplar grafigi icin baslangic favori sayilari
+            orwell1984.setFavoriteCount(18);
+            dune.setFavoriteCount(15);
+            sucVeCeza.setFavoriteCount(14);
+            kurkMantolu.setFavoriteCount(13);
+            simyaci.setFavoriteCount(11);
+            cleanCode.setFavoriteCount(10);
+            sapiens.setFavoriteCount(9);
+            atomik.setFavoriteCount(8);
+            for (Book b : extraBooks) {
+                if (b.getTitle().startsWith("Mesnevi")) b.setFavoriteCount(12);
+                else if (b.getTitle().startsWith("Aşk Neden")) b.setFavoriteCount(11);
+                else if (b.getTitle().startsWith("Refika")) b.setFavoriteCount(9);
+                else if (b.getTitle().startsWith("Cafe Fernando")) b.setFavoriteCount(8);
+            }
+
             bookRepository.saveAll(allBooks);
 
             Member ayse = new Member("Ayşe Yılmaz", "ayse.yilmaz@libraguard.local", true);
@@ -273,15 +365,22 @@ public class DataInitializer implements CommandLineRunner {
             if (loanRepository.count() == 0) {
                 LocalDate today = LocalDate.now();
 
-                // Ayşe Yılmaz: 2 aktif ödünç + 1 zamanında iade
+                // Ayşe Yılmaz: 2 aktif ödünç + 1 gecikmiş (15 TL ceza) + 2 iade/okundu
                 Loan ayseCleanCode = new Loan(cleanCode, ayse, today.minusDays(4), today.plusDays(10));
                 Loan ayseEffective = new Loan(effectiveJava, ayse, today.minusDays(2), today.plusDays(12));
+                LocalDate ayseOverdueDue = today.minusDays(3);
+                Loan ayseOverdue = new Loan(fahrenheit, ayse, today.minusDays(17), ayseOverdueDue);
+                ayseOverdue.setFineAmount(LibraryPolicy.calculateFine(ayseOverdueDue, today));
                 Loan ayseSapiensReturned = new Loan(sapiens, ayse, today.minusDays(25), today.minusDays(11));
                 ayseSapiensReturned.setReturnDate(today.minusDays(13));
                 ayseSapiensReturned.setStatus(LoanStatus.RETURNED);
                 ayseSapiensReturned.setFineAmount(0);
+                Loan ayseSofieReturned = new Loan(sofie, ayse, today.minusDays(40), today.minusDays(26));
+                ayseSofieReturned.setReturnDate(today.minusDays(28));
+                ayseSofieReturned.setStatus(LoanStatus.RETURNED);
+                ayseSofieReturned.setFineAmount(0);
 
-                // Mehmet Kaya: 3/3 aktif ödünç (limit dolu!) + 1 geç iade (25 TL ceza)
+                // Mehmet Kaya: 3/3 aktif ödünç (limit dolu!) + 2 iade (1'i 25 TL cezalı, 1'i zamanında)
                 Loan mehmetKurk = new Loan(kurkMantolu, mehmet, today.minusDays(5), today.plusDays(9));
                 Loan mehmetDune = new Loan(dune, mehmet, today.minusDays(3), today.plusDays(11));
                 Loan mehmetAtomik = new Loan(atomik, mehmet, today.minusDays(1), today.plusDays(13));
@@ -289,33 +388,69 @@ public class DataInitializer implements CommandLineRunner {
                 mehmetSimyaciLate.setReturnDate(today.minusDays(9));
                 mehmetSimyaciLate.setStatus(LoanStatus.RETURNED);
                 mehmetSimyaciLate.setFineAmount(LibraryPolicy.calculateFine(today.minusDays(14), today.minusDays(9)));
+                Loan mehmetDesignReturned = new Loan(designPatterns, mehmet, today.minusDays(42), today.minusDays(28));
+                mehmetDesignReturned.setReturnDate(today.minusDays(30));
+                mehmetDesignReturned.setStatus(LoanStatus.RETURNED);
+                mehmetDesignReturned.setFineAmount(0);
 
-                // Zeynep Demir: 1 gecikmiş ödünç (6 gün -> 30 TL ceza) + 1 normal aktif ödünç
+                // Zeynep Demir: 1 gecikmiş ödünç (6 gün -> 30 TL ceza) + 1 aktif + 2 iade/okundu
                 LocalDate zeynepDue = today.minusDays(6);
                 Loan zeynepOverdue = new Loan(sucVeCeza, zeynep, today.minusDays(20), zeynepDue);
                 zeynepOverdue.setFineAmount(LibraryPolicy.calculateFine(zeynepDue, today));
                 Loan zeynepDune = new Loan(dune, zeynep, today.minusDays(4), today.plusDays(10));
+                Loan zeynepSimyaciReturned = new Loan(simyaci, zeynep, today.minusDays(32), today.minusDays(18));
+                zeynepSimyaciReturned.setReturnDate(today.minusDays(20));
+                zeynepSimyaciReturned.setStatus(LoanStatus.RETURNED);
+                zeynepSimyaciReturned.setFineAmount(0);
+                Loan zeynepKurkReturned = new Loan(kurkMantolu, zeynep, today.minusDays(50), today.minusDays(36));
+                zeynepKurkReturned.setReturnDate(today.minusDays(34));
+                zeynepKurkReturned.setStatus(LoanStatus.RETURNED);
+                zeynepKurkReturned.setFineAmount(LibraryPolicy.calculateFine(today.minusDays(36), today.minusDays(34)));
 
-                // Elif Şahin: 1 ağır gecikmiş ödünç (12 gün -> 60 TL ceza) + 1 normal aktif ödünç
+                // Can Öztürk (Pasif üye): geçmişten 2 iade kaydı (1'i 20 TL geç iade cezalı)
+                Loan canReturnedLate = new Loan(sapiens, can, today.minusDays(35), today.minusDays(21));
+                canReturnedLate.setReturnDate(today.minusDays(17));
+                canReturnedLate.setStatus(LoanStatus.RETURNED);
+                canReturnedLate.setFineAmount(LibraryPolicy.calculateFine(today.minusDays(21), today.minusDays(17)));
+                Loan canReturnedOk = new Loan(atomik, can, today.minusDays(55), today.minusDays(41));
+                canReturnedOk.setReturnDate(today.minusDays(43));
+                canReturnedOk.setStatus(LoanStatus.RETURNED);
+                canReturnedOk.setFineAmount(0);
+
+                // Elif Şahin: 1 ağır gecikmiş ödünç (12 gün -> 60 TL ceza) + 1 aktif + 2 iade/okundu
                 LocalDate elifDue = today.minusDays(12);
                 Loan elifOverdue = new Loan(orwell1984, elif, today.minusDays(26), elifDue);
                 elifOverdue.setFineAmount(LibraryPolicy.calculateFine(elifDue, today));
                 Loan elifEffective = new Loan(effectiveJava, elif, today.minusDays(3), today.plusDays(11));
+                Loan elifCleanReturned = new Loan(cleanCode, elif, today.minusDays(30), today.minusDays(16));
+                elifCleanReturned.setReturnDate(today.minusDays(18));
+                elifCleanReturned.setStatus(LoanStatus.RETURNED);
+                elifCleanReturned.setFineAmount(0);
+                Loan elifSofieReturned = new Loan(sofie, elif, today.minusDays(45), today.minusDays(31));
+                elifSofieReturned.setReturnDate(today.minusDays(33));
+                elifSofieReturned.setStatus(LoanStatus.RETURNED);
+                elifSofieReturned.setFineAmount(0);
 
                 loanRepository.saveAll(List.of(
-                        ayseCleanCode, ayseEffective, ayseSapiensReturned,
-                        mehmetKurk, mehmetDune, mehmetAtomik, mehmetSimyaciLate,
-                        zeynepOverdue, zeynepDune,
-                        elifOverdue, elifEffective
+                        ayseCleanCode, ayseEffective, ayseOverdue, ayseSapiensReturned, ayseSofieReturned,
+                        mehmetKurk, mehmetDune, mehmetAtomik, mehmetSimyaciLate, mehmetDesignReturned,
+                        zeynepOverdue, zeynepDune, zeynepSimyaciReturned, zeynepKurkReturned,
+                        canReturnedLate, canReturnedOk,
+                        elifOverdue, elifEffective, elifCleanReturned, elifSofieReturned
                 ));
             }
 
             if (reservationRepository.count() == 0) {
+                LocalDate today = LocalDate.now();
                 reservationRepository.saveAll(List.of(
-                        new Reservation(orwell1984, ayse),
-                        new Reservation(orwell1984, mehmet),
-                        new Reservation(effectiveJava, mehmet),
-                        new Reservation(dune, elif)
+                        new Reservation(orwell1984, ayse, today.plusDays(3)),
+                        new Reservation(dune, ayse, today.plusDays(7)),
+                        new Reservation(orwell1984, mehmet, today.plusDays(4)),
+                        new Reservation(effectiveJava, mehmet, today.plusDays(6)),
+                        new Reservation(effectiveJava, zeynep, today.plusDays(5)),
+                        new Reservation(orwell1984, zeynep, today.plusDays(9)),
+                        new Reservation(dune, elif, today.plusDays(2)),
+                        new Reservation(sucVeCeza, elif, today.plusDays(8))
                 ));
             }
 
@@ -373,9 +508,13 @@ public class DataInitializer implements CommandLineRunner {
 
             if (auditLogRepository.count() == 0) {
                 auditLogRepository.saveAll(List.of(
-                        new AuditLog("system", "SISTEM_BASLATMA", "LibraGuard", "50 kitap, 7 demo hesap ve başlangıç kayıtları yüklendi"),
+                        new AuditLog("system", "SISTEM_BASLATMA", "LibraGuard", "75 kitap, 7 demo hesap ve başlangıç kayıtları yüklendi"),
                         new AuditLog("admin", "GERI_BILDIRIM_YANIT", "Bildirim #3", "Gecikme hatırlatma rozeti eklendi (Durum: RESOLVED)"),
-                        new AuditLog("admin", "STOK_ARTIRIM", "Clean Code", "+2 kopya eklendi (Toplam: 4)")
+                        new AuditLog("admin", "STOK_ARTIRIM", "Clean Code", "+2 kopya eklendi (Toplam: 4)"),
+                        new AuditLog("librarian", "ODUNC_VERME", "Dune", "Ayşe Yılmaz adına 14 günlük ödünç işlemi kaydedildi"),
+                        new AuditLog("librarian", "IADE_ALMA", "Simyacı", "Kitap iade alındı, raf stoğu güncellendi"),
+                        new AuditLog("member", "REZERVASYON", "1984", "Tükenen kitap için bekleme sırasına girildi"),
+                        new AuditLog("member2", "GERI_BILDIRIM", "Suç ve Ceza", "Fiziksel durum şikayeti iletildi")
                 ));
             }
         }

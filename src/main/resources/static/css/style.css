@@ -139,6 +139,7 @@ a:hover {
   gap: 10px;
   white-space: nowrap;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .brand-mark {
@@ -170,6 +171,7 @@ a:hover {
   border-radius: 12px;
   color: var(--text);
   overflow: hidden;
+  flex-shrink: 0;
   transition: border-color 0.15s, background 0.15s;
 }
 
@@ -218,6 +220,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  flex-shrink: 0;
 }
 
 .nav-section-label {
@@ -936,6 +939,218 @@ input:focus, select:focus {
 .filter-bar select {
   width: auto;
   min-width: 190px;
+}
+
+.search-group {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+  transition: border-color .15s ease;
+}
+
+.search-group:focus-within {
+  border-color: var(--primary);
+}
+
+.search-group input {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  min-width: 220px;
+  padding-right: 8px;
+}
+
+.search-group input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.search-group .search-btn {
+  border: none;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: rgba(99, 102, 241, 0.14);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0 14px;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+
+.search-group .search-btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Minimalist Accordion Feedback Cards */
+.fb-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fb-card {
+  background: var(--surface-2, #111827);
+  border: 2px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.fb-card:hover {
+  border-color: rgba(129, 140, 248, 0.45);
+}
+
+.fb-card[open] {
+  border-color: rgba(129, 140, 248, 0.55);
+}
+
+.fb-card-complaint {
+  border-left: 4px solid var(--danger, #f43f5e);
+}
+
+.fb-card-suggestion {
+  border-left: 4px solid var(--primary, #6366f1);
+}
+
+.fb-card-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.fb-card-summary::-webkit-details-marker {
+  display: none;
+}
+
+.fb-card-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.fb-chevron {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  transition: transform .18s ease;
+}
+
+.fb-card[open] .fb-chevron {
+  transform: rotate(180deg);
+  color: var(--text);
+}
+
+.fb-card-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.fb-row-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fb-row-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fb-row-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.fb-row-msg {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-dim, #cbd5e1);
+  line-height: 1.55;
+}
+
+.fb-row-reply-preview {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--primary);
+  background: rgba(99, 102, 241, 0.08);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.fb-reply-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.fb-reply-form .respond-select {
+  width: auto;
+  min-width: 135px;
+}
+
+.fb-reply-form .respond-input {
+  flex: 1 1 240px;
+}
+
+/* Rezervasyon Tarih Modali */
+dialog.reserve-modal {
+  margin: auto;
+  inset: 0;
+  background: var(--surface, #0f172a);
+  color: var(--text, #f8fafc);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 14px;
+  padding: 22px 24px;
+  width: min(380px, 92vw);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+dialog.reserve-modal::backdrop {
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+/* Kitap Begenme (Favori) Butonu */
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.6);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+
+.fav-btn:hover {
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fb7185;
+}
+
+.fav-btn.active,
+.fav-active-btn {
+  border-color: rgba(244, 63, 94, 0.65) !important;
+  background: rgba(244, 63, 94, 0.16) !important;
+  color: #fb7185 !important;
 }
 
 /* Tables */

@@ -40,14 +40,17 @@
     <section class="card">
         <h2>Üye Listesi</h2>
         <form th:action="@{/members}" method="get" class="filter-bar">
-            <input name="query" type="text" th:value="${query}" placeholder="Ad veya e-posta ara...">
-            <select name="active">
+            <div class="search-group">
+                <input name="query" type="text" th:value="${query}" placeholder="Ad veya e-posta ara...">
+                <button type="submit" class="search-btn">Bul</button>
+            </div>
+            <select name="active" onchange="this.form.submit()">
                 <option value="">Tüm Durumlar</option>
                 <option value="true" th:selected="${selectedActive != null and selectedActive}">Aktif</option>
                 <option value="false" th:selected="${selectedActive != null and !selectedActive}">Pasif</option>
             </select>
-            <button type="submit" class="btn btn-secondary">Filtrele</button>
-            <a th:href="@{/members}" class="btn btn-secondary">Temizle</a>
+            <a th:if="${(query != null and !query.isEmpty()) or selectedActive != null}"
+               th:href="@{/members}" class="btn btn-secondary btn-sm">Temizle</a>
         </form>
 
         <div class="table-wrapper" th:if="${!#lists.isEmpty(members)}">

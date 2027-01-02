@@ -211,16 +211,19 @@ public class ExtendedWebController {
     @PostMapping("/books/{id}/reserve")
     public String reserveBook(
             @PathVariable Long id,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate targetDate,
             Authentication auth,
             RedirectAttributes redirectAttributes
     ) {
         try {
             UserResponse user = authService.getByUsername(auth.getName());
             Member member = memberService.findOrCreateByEmail(user.fullName(), user.email());
-            reservationService.reserveBook(id, member.getId());
+            var saved = reservationService.reserveBook(id, member.getId(), targetDate);
+            auditLogService.record(auth.getName(), "REZERVASYON", saved.bookTitle(),
+                    "Hedef tarih: " + saved.targetDate() + " için rezervasyon oluşturuldu");
             redirectAttributes.addFlashAttribute(
                     "successMessage",
-                    "Kitap rezervasyon sırasına eklendi! Ödünçlerim sayfasından takip edebilirsiniz."
+                    "Kitap " + saved.targetDate() + " tarihi için rezerve edildi! Ödünçlerim sayfasından takip edebilirsiniz."
             );
         } catch (BusinessRuleException | DuplicateResourceException | ResourceNotFoundException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -372,6 +375,7 @@ public class ExtendedWebController {
 
         Map<String, Long> categoryCounts = analyticsService.getCategoryDistribution();
         Map<String, Long> topBooks = analyticsService.getTopDemandedBooks(8);
+        Map<String, Long> topFavorites = analyticsService.getTopFavoritedBooks(8);
 
         int totalFines = loans.stream().mapToInt(LoanResponse::fineAmount).sum();
         int totalCopies = books.stream().mapToInt(BookResponse::totalCopies).sum();
@@ -383,6 +387,8 @@ public class ExtendedWebController {
         model.addAttribute("categoryValues", List.copyOf(categoryCounts.values()));
         model.addAttribute("topBookLabels", List.copyOf(topBooks.keySet()));
         model.addAttribute("topBookValues", List.copyOf(topBooks.values()));
+        model.addAttribute("topFavLabels", List.copyOf(topFavorites.keySet()));
+        model.addAttribute("topFavValues", List.copyOf(topFavorites.values()));
         model.addAttribute("stockAlerts", analyticsService.getStockAlerts());
         model.addAttribute("feedbackAnalytics", feedbackService.buildAnalytics());
         model.addAttribute("totalBooks", books.size());
@@ -413,8 +419,18 @@ public class ExtendedWebController {
         } catch (BusinessRuleException | ResourceNotFoundException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
-        String safeTarget = ("/admin/reports".equals(redirectTo) || "/dashboard".equals(redirectTo)) ? redirectTo : "/dashboard";
+        String safeTarget = ("/admin/reports".equals(redirectTo)
+                || "/admin/stock".equals(redirectTo)
+                || "/dashboard".equals(redirectTo)) ? redirectTo : "/admin/stock";
         return "redirect:" + safeTarget;
+    }
+
+    @GetMapping("/admin/stock")
+    public String adminStockPage(Authentication auth, Model model) {
+        populateUser(model, auth, "admin-stock");
+        model.addAttribute("stockAlerts", analyticsService.getStockAlerts());
+        model.addAttribute("books", bookService.listBooks(null, null));
+        return "admin-stock";
     }
 
     @GetMapping("/feedback")
@@ -485,13 +501,60 @@ public class ExtendedWebController {
 
     @GetMapping("/admin/audit-logs")
     public String adminAuditLogsPage(
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false) String actor,
             @RequestParam(required = false) String action,
             Authentication auth,
             Model model
     ) {
         populateUser(model, auth, "admin-audit-logs");
-        model.addAttribute("logs", auditLogService.listRecent(action));
-        model.addAttribute("selectedAction", action == null ? "" : action);
+        String selectedRole = role == null ? "" : role.trim().toUpperCase(java.util.Locale.ROOT);
+        String selectedActor = actor == null ? "" : actor.trim();
+        String selectedAction = action == null ? "" : action.trim();
+
+        java.util.Map<String, String> actorRoleMap = new java.util.LinkedHashMap<>();
+        java.util.Map<String, String> actorNameMap = new java.util.LinkedHashMap<>();
+        actorRoleMap.put("system", "SYSTEM");
+        actorNameMap.put("system", "Sistem");
+        for (UserResponse u : authService.listUsers()) {
+            actorRoleMap.put(u.username().toLowerCase(java.util.Locale.ROOT), u.role().name());
+            actorNameMap.put(u.username().toLowerCase(java.util.Locale.ROOT), u.fullName());
+        }
+
+        List<com.libraguard.model.AuditLog> allLogs = auditLogService.listRecent(selectedAction);
+
+        long countAll = allLogs.size();
+        long countAdmin = allLogs.stream().filter(l -> "ADMIN".equals(actorRoleMap.getOrDefault(l.getActor().toLowerCase(java.util.Locale.ROOT), "SYSTEM"))).count();
+        long countLibrarian = allLogs.stream().filter(l -> "LIBRARIAN".equals(actorRoleMap.getOrDefault(l.getActor().toLowerCase(java.util.Locale.ROOT), "SYSTEM"))).count();
+        long countMember = allLogs.stream().filter(l -> "MEMBER".equals(actorRoleMap.getOrDefault(l.getActor().toLowerCase(java.util.Locale.ROOT), "SYSTEM"))).count();
+        long countSystem = allLogs.stream().filter(l -> "SYSTEM".equals(actorRoleMap.getOrDefault(l.getActor().toLowerCase(java.util.Locale.ROOT), "SYSTEM"))).count();
+
+        List<com.libraguard.model.AuditLog> roleFiltered = allLogs.stream()
+                .filter(l -> selectedRole.isEmpty()
+                        || selectedRole.equals(actorRoleMap.getOrDefault(l.getActor().toLowerCase(java.util.Locale.ROOT), "SYSTEM")))
+                .toList();
+
+        List<String> availableActors = roleFiltered.stream()
+                .map(com.libraguard.model.AuditLog::getActor)
+                .distinct()
+                .toList();
+
+        List<com.libraguard.model.AuditLog> filteredLogs = roleFiltered.stream()
+                .filter(l -> selectedActor.isEmpty() || l.getActor().equalsIgnoreCase(selectedActor))
+                .toList();
+
+        model.addAttribute("logs", filteredLogs);
+        model.addAttribute("actorRoleMap", actorRoleMap);
+        model.addAttribute("actorNameMap", actorNameMap);
+        model.addAttribute("availableActors", availableActors);
+        model.addAttribute("selectedRole", selectedRole);
+        model.addAttribute("selectedActor", selectedActor);
+        model.addAttribute("selectedAction", selectedAction);
+        model.addAttribute("countAll", countAll);
+        model.addAttribute("countAdmin", countAdmin);
+        model.addAttribute("countLibrarian", countLibrarian);
+        model.addAttribute("countMember", countMember);
+        model.addAttribute("countSystem", countSystem);
         return "admin-audit-logs";
     }
 

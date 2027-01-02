@@ -14,6 +14,7 @@ import com.libraguard.repository.ReservationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -53,6 +54,11 @@ public class ReservationService {
 
     @Transactional
     public ReservationResponse reserveBook(Long bookId, Long memberId) {
+        return reserveBook(bookId, memberId, null);
+    }
+
+    @Transactional
+    public ReservationResponse reserveBook(Long bookId, Long memberId, LocalDate targetDate) {
         Book book = bookService.findEntityOrThrow(bookId);
         Member member = memberService.findEntityOrThrow(memberId);
 
@@ -62,14 +68,15 @@ public class ReservationService {
         if (loanRepository.existsByMemberIdAndBookIdAndStatus(memberId, bookId, LoanStatus.ACTIVE)) {
             throw new BusinessRuleException("Bu kitap zaten üzerinizde; rezervasyon yapamazsınız");
         }
-        if (book.getAvailableCopies() > 0) {
-            throw new BusinessRuleException("Bu kitabın müsait kopyası var; rezervasyon yerine doğrudan ödünç alabilirsiniz");
+        LocalDate effectiveDate = targetDate != null ? targetDate : LocalDate.now();
+        if (effectiveDate.isBefore(LocalDate.now())) {
+            throw new BusinessRuleException("Rezervasyon tarihi bugünden önce olamaz");
         }
         if (reservationRepository.existsByBookIdAndMemberIdAndStatus(bookId, memberId, ReservationStatus.WAITING)) {
             throw new DuplicateResourceException("Bu kitap için zaten bekleyen bir rezervasyonunuz var");
         }
 
-        Reservation saved = reservationRepository.save(new Reservation(book, member));
+        Reservation saved = reservationRepository.save(new Reservation(book, member, effectiveDate));
         return ReservationResponse.from(saved);
     }
 

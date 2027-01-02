@@ -106,39 +106,39 @@
         <section class="stats-grid-3">
             <a th:href="@{/books}" class="stat-card stat-card-link">
                 <span class="stat-arrow">↗</span>
-                <div class="stat-label">Katalogdaki Kitaplar</div>
-                <div class="stat-value" th:text="${bookCount + ' başlık'}">0 başlık</div>
-                <div class="stat-sub" th:text="${availableCopies + ' / ' + totalCopies + ' adet rafta hazır'}">0 adet rafta</div>
+                <div class="stat-label">Kitaplar</div>
+                <div class="stat-value" th:text="${bookCount}">0</div>
+                <div class="stat-sub" th:text="${availableCopies + ' / ' + totalCopies + ' kopya rafta'}">0 kopya</div>
             </a>
             <a th:href="@{/members}" class="stat-card stat-card-link accent-indigo">
                 <span class="stat-arrow">↗</span>
                 <div class="stat-label">Aktif Üyeler</div>
-                <div class="stat-value" th:text="${activeMembers + ' / ' + memberCount}">0 / 0</div>
-                <div class="stat-sub">Ödünç alabilen aktif üye sayısı</div>
+                <div class="stat-value" th:text="${activeMembers}">0</div>
+                <div class="stat-sub" th:text="${'Toplam ' + memberCount + ' kayıtlı üye'}">0 üye</div>
             </a>
             <a th:href="@{/loans}" class="stat-card stat-card-link accent-green">
                 <span class="stat-arrow">↗</span>
-                <div class="stat-label">Üyelerdeki Kitaplar</div>
+                <div class="stat-label">Ödünçte</div>
                 <div class="stat-value" th:text="${activeLoans}">0</div>
-                <div class="stat-sub">Henüz iade edilmemiş ödünçler</div>
+                <div class="stat-sub">Üyelerdeki aktif kitap</div>
             </a>
             <a th:href="@{/loans}" class="stat-card stat-card-link accent-amber">
                 <span class="stat-arrow">↗</span>
-                <div class="stat-label">Sıra Talepleri</div>
+                <div class="stat-label">Sıra Talebi</div>
                 <div class="stat-value" th:text="${waitingReservations}">0</div>
-                <div class="stat-sub">Tükenen kitaplar için rezervasyon</div>
+                <div class="stat-sub">Bekleyen rezervasyon</div>
             </a>
             <a th:href="@{/loans/overdue}" class="stat-card stat-card-link accent-red">
                 <span class="stat-arrow">↗</span>
-                <div class="stat-label">Gecikmiş Kitaplar</div>
+                <div class="stat-label">Gecikmiş</div>
                 <div class="stat-value" th:classappend="${overdueLoans > 0} ? 'danger'" th:text="${overdueLoans}">0</div>
-                <div class="stat-sub">Teslim tarihi geçmiş kayıtlar</div>
+                <div class="stat-sub">Teslim tarihi geçmiş</div>
             </a>
             <a th:href="@{/loans/overdue}" class="stat-card stat-card-link accent-red">
                 <span class="stat-arrow">↗</span>
-                <div class="stat-label">Toplam Gecikme Borcu</div>
+                <div class="stat-label">Toplam Ceza</div>
                 <div class="stat-value" th:text="${totalFines + ' TL'}">0 TL</div>
-                <div class="stat-sub">Kayıtlı toplam gecikme cezası</div>
+                <div class="stat-sub">Kayıtlı gecikme borcu</div>
             </a>
         </section>
 
@@ -178,33 +178,16 @@
             </div>
         </div>
 
-        <!-- STOK ARTIRIM UYARILARI -->
-        <section class="card stock-alert-card" th:if="${!#lists.isEmpty(stockAlerts)}">
-            <div class="section-head-row">
-                <h2>Stok Artırım Uyarıları (<span th:text="${#lists.size(stockAlerts)}">0</span>)</h2>
-                <span class="badge badge-warning">En Çok Talep Gören &amp; Tükenen Kitaplar</span>
+        <!-- KOMPAKT STOK ARTIRIM UYARI BANDI -->
+        <section class="card stock-alert-card" th:if="${!#lists.isEmpty(stockAlerts)}"
+                 style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 18px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="badge badge-warning" th:text="${#lists.size(stockAlerts) + ' Kitapta Stok Uyarısı'}">3 Kitapta Stok Uyarısı</span>
+                <span style="font-size:0.9rem; color:#e2e8f0;">
+                    Tükenen veya sıra biriken kitaplar var — stok eklemek için Stok Yönetimi ekranına geçebilirsin.
+                </span>
             </div>
-            <div class="stock-alert-list">
-                <div class="stock-alert-item" th:each="alert : ${stockAlerts}">
-                    <div>
-                        <div class="stock-alert-title">
-                            <a th:href="@{/books/{id}(id=${alert.bookId})}" th:text="${alert.title}">Kitap</a>
-                            <span class="stock-alert-author" th:text="' · ' + ${alert.author}">Yazar</span>
-                        </div>
-                        <div class="stock-alert-meta">
-                            <span class="badge badge-danger" th:text="${alert.reason}">Tükendi</span>
-                            <span th:text="${'Toplam: ' + alert.totalCopies + ' · Rafta: ' + alert.availableCopies + ' · Toplam Ödünç: ' + alert.loanCount}">Stok</span>
-                        </div>
-                    </div>
-                    <form th:action="@{/admin/books/{id}/restock(id=${alert.bookId})}" method="post"
-                          class="inline-form" style="display:flex; align-items:center; gap:8px;">
-                        <input type="hidden" name="redirectTo" value="/dashboard">
-                        <input type="number" name="addCopies" min="1" max="50" required
-                               placeholder="Adet" style="width:84px; padding:7px 10px;">
-                        <button type="submit" class="btn btn-primary btn-sm">Stok Ekle</button>
-                    </form>
-                </div>
-            </div>
+            <a th:href="@{/admin/stock}" class="btn btn-warning btn-sm">Stok Yönetimine Git &rarr;</a>
         </section>
 
         <!-- GRAFIK EKRANI -->
@@ -216,6 +199,30 @@
             <div class="card chart-card">
                 <h2>Kategori Dağılımı (<span th:text="${bookCount}">0</span> Kitap)</h2>
                 <div class="chart-wrap"><canvas id="dashCategoryChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- EN COK FAVORILENEN KITAPLAR -->
+        <section class="card" th:if="${topFavLabels != null and !#lists.isEmpty(topFavLabels)}">
+            <div class="section-head-row" style="margin-bottom: 14px;">
+                <h2>♥ En Çok Favorilenen Kitaplar</h2>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">Çoktan aza sıralı</span>
+            </div>
+            <div class="topic-bars">
+                <div class="topic-bar-row" th:each="label, st : ${topFavLabels}"
+                     th:with="val=${topFavValues[st.index]}, maxVal=${topFavValues[0] > 0 ? topFavValues[0] : 1}">
+                    <div class="topic-bar-label" style="min-width: 210px;">
+                        <strong style="color: #fb7185; margin-right: 8px;" th:text="${'#' + (st.index + 1)}">#1</strong>
+                        <span th:text="${label}">Kitap</span>
+                    </div>
+                    <div class="topic-bar-track">
+                        <div class="topic-bar-fill"
+                             style="background: linear-gradient(90deg, #f43f5e, #fb7185);"
+                             th:styleappend="${'; width:' + (val * 100 / maxVal) + '%'}"></div>
+                    </div>
+                    <div class="topic-bar-count" style="min-width: 82px; text-align: right; color: #fda4af; font-weight: 600;"
+                         th:text="${val + ' beğeni'}">0 beğeni</div>
+                </div>
             </div>
         </section>
 
@@ -255,27 +262,27 @@
         <section class="stats-grid">
             <a th:href="@{/books}" class="stat-card stat-card-link">
                 <span class="stat-arrow">↗</span>
-                <div class="stat-label">Katalog / Rafta</div>
-                <div class="stat-value" th:text="${bookCount + ' · ' + availableCopies + '/' + totalCopies}">0</div>
-                <div class="stat-sub">Kitap çeşidi ve kopya durumu</div>
+                <div class="stat-label">Kitaplar</div>
+                <div class="stat-value" th:text="${bookCount}">0</div>
+                <div class="stat-sub" th:text="${availableCopies + ' / ' + totalCopies + ' kopya rafta'}">0 kopya</div>
             </a>
             <a th:href="@{/members}" class="stat-card stat-card-link accent-indigo">
                 <span class="stat-arrow">↗</span>
                 <div class="stat-label">Aktif Üyeler</div>
-                <div class="stat-value" th:text="${activeMembers + ' / ' + memberCount}">0</div>
-                <div class="stat-sub">Kayıtlı üye durumu</div>
+                <div class="stat-value" th:text="${activeMembers}">0</div>
+                <div class="stat-sub" th:text="${'Toplam ' + memberCount + ' kayıtlı üye'}">0 üye</div>
             </a>
             <a th:href="@{/loans}" class="stat-card stat-card-link accent-amber">
                 <span class="stat-arrow">↗</span>
-                <div class="stat-label">Aktif Ödünç / Sıra</div>
-                <div class="stat-value" th:text="${activeLoans + ' / ' + waitingReservations}">0</div>
-                <div class="stat-sub">Üyelerdeki kitap ve rezervasyon</div>
+                <div class="stat-label">Ödünçte</div>
+                <div class="stat-value" th:text="${activeLoans}">0</div>
+                <div class="stat-sub" th:text="${waitingReservations + ' sıra talebi bekliyor'}">0 sıra talebi</div>
             </a>
             <a th:href="@{/loans/overdue}" class="stat-card stat-card-link accent-red">
                 <span class="stat-arrow">↗</span>
-                <div class="stat-label">Gecikmiş / Ceza</div>
-                <div class="stat-value danger" th:text="${overdueLoans + ' · ' + totalFines + ' TL'}">0</div>
-                <div class="stat-sub">Gecikmiş ödünç ve toplam borç</div>
+                <div class="stat-label">Gecikmiş</div>
+                <div class="stat-value danger" th:text="${overdueLoans}">0</div>
+                <div class="stat-sub" th:text="${'Toplam ' + totalFines + ' TL ceza'}">0 TL ceza</div>
             </a>
         </section>
 

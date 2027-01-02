@@ -67,15 +67,15 @@
         <div class="table-wrapper" th:if="${!#lists.isEmpty(reservations)}">
             <table>
                 <thead>
-                <tr><th>Kitap</th><th>Yazar</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr>
+                <tr><th>Kitap</th><th>Yazar</th><th>Hedef Tarih</th><th>Durum</th><th>İşlem</th></tr>
                 </thead>
                 <tbody>
                 <tr th:each="res : ${reservations}">
                     <td th:text="${res.bookTitle}">Kitap</td>
                     <td th:text="${res.bookAuthor}">Yazar</td>
-                    <td th:text="${#temporals.format(res.createdAt, 'yyyy-MM-dd HH:mm')}">-</td>
+                    <td th:text="${res.targetDate != null ? res.targetDate : #temporals.format(res.createdAt, 'yyyy-MM-dd')}">-</td>
                     <td>
-                        <span th:if="${res.status.name() == 'WAITING'}" class="badge badge-warning">Sırada Bekliyor</span>
+                        <span th:if="${res.status.name() == 'WAITING'}" class="badge badge-warning">Rezerve Edildi</span>
                         <span th:if="${res.status.name() == 'CANCELLED'}" class="badge badge-neutral">İptal Edildi</span>
                         <span th:if="${res.status.name() == 'COMPLETED'}" class="badge badge-success">Tamamlandı</span>
                     </td>
@@ -91,7 +91,7 @@
                 </tbody>
             </table>
         </div>
-        <p th:if="${#lists.isEmpty(reservations)}" class="page-subtitle">Henüz rezervasyon talebin bulunmuyor. Stokta olmayan kitapları Kitaplar ekranından rezerve edebilirsin.</p>
+        <p th:if="${#lists.isEmpty(reservations)}" class="page-subtitle">Henüz rezervasyon talebin bulunmuyor. Kitaplar ekranından istediğin tarihe rezervasyon oluşturabilirsin.</p>
     </section>
 </main>
 </body>

@@ -45,9 +45,13 @@ public class BookService {
 
     @Transactional
     public BookResponse createBook(BookRequest request) {
+        String normalizedTitle = request.title().trim();
         String normalizedIsbn = normalizeAndValidateIsbn(request.isbn());
         if (bookRepository.existsByIsbn(normalizedIsbn)) {
             throw new DuplicateResourceException("Bu ISBN ile kayıtlı bir kitap zaten var: " + normalizedIsbn);
+        }
+        if (bookRepository.existsByTitleIgnoreCase(normalizedTitle)) {
+            throw new DuplicateResourceException("Bu isimde bir kitap zaten kayıtlı: " + normalizedTitle);
         }
 
         int totalCopies = request.totalCopies();
@@ -55,7 +59,7 @@ public class BookService {
         validateCopyCounts(totalCopies, availableCopies);
 
         Book book = new Book(
-                request.title().trim(),
+                normalizedTitle,
                 request.author().trim(),
                 normalizedIsbn,
                 request.category().trim(),
@@ -71,10 +75,14 @@ public class BookService {
     @Transactional
     public BookResponse updateBook(Long id, BookRequest request) {
         Book existing = findEntityOrThrow(id);
+        String normalizedTitle = request.title().trim();
         String normalizedIsbn = normalizeAndValidateIsbn(request.isbn());
 
         if (bookRepository.existsByIsbnAndIdNot(normalizedIsbn, id)) {
             throw new DuplicateResourceException("Bu ISBN başka bir kitapta kullanılıyor: " + normalizedIsbn);
+        }
+        if (bookRepository.existsByTitleIgnoreCaseAndIdNot(normalizedTitle, id)) {
+            throw new DuplicateResourceException("Bu isimde başka bir kitap zaten kayıtlı: " + normalizedTitle);
         }
 
         int borrowedCopies = existing.getTotalCopies() - existing.getAvailableCopies();
@@ -90,7 +98,7 @@ public class BookService {
         }
         validateCopyCounts(newTotal, newAvailable);
 
-        existing.setTitle(request.title().trim());
+        existing.setTitle(normalizedTitle);
         existing.setAuthor(request.author().trim());
         existing.setIsbn(normalizedIsbn);
         existing.setCategory(request.category().trim());

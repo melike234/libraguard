@@ -12,43 +12,119 @@
 <main class="container">
     <div class="page-header">
         <div>
-            <h1>İşlem Geçmişi (Audit Log)</h1>
-            <p class="page-subtitle">Sistemdeki kritik yönetici işlemlerinin tarih, kullanıcı ve detay kayıtları</p>
+            <h1>İşlem Geçmişi</h1>
+            <p class="page-subtitle">Rol sekmesinden filtrele veya bir kişinin adına tıklayarak sadece onun hareketlerini gör</p>
         </div>
     </div>
 
+    <!-- ROL SEKMELERI -->
+    <div class="tab-strip" style="margin-bottom: 14px;">
+        <a th:href="@{/admin/audit-logs}"
+           th:classappend="${selectedRole == ''} ? 'active'" class="tab-pill">
+            Tümü (<span th:text="${countAll}">0</span>)
+        </a>
+        <a th:href="@{/admin/audit-logs(role='ADMIN')}"
+           th:classappend="${selectedRole == 'ADMIN'} ? 'active'" class="tab-pill">
+            Yönetici (<span th:text="${countAdmin}">0</span>)
+        </a>
+        <a th:href="@{/admin/audit-logs(role='LIBRARIAN')}"
+           th:classappend="${selectedRole == 'LIBRARIAN'} ? 'active'" class="tab-pill">
+            Görevli (<span th:text="${countLibrarian}">0</span>)
+        </a>
+        <a th:href="@{/admin/audit-logs(role='MEMBER')}"
+           th:classappend="${selectedRole == 'MEMBER'} ? 'active'" class="tab-pill">
+            Üye (<span th:text="${countMember}">0</span>)
+        </a>
+        <a th:href="@{/admin/audit-logs(role='SYSTEM')}"
+           th:classappend="${selectedRole == 'SYSTEM'} ? 'active'" class="tab-pill">
+            Sistem (<span th:text="${countSystem}">0</span>)
+        </a>
+    </div>
+
     <section class="card">
-        <form th:action="@{/admin/audit-logs}" method="get" class="filter-bar">
-            <select name="action">
-                <option value="">Tüm İşlem Türleri</option>
-                <option value="STOK_ARTIRIM" th:selected="${selectedAction == 'STOK_ARTIRIM'}">Stok Artırımı</option>
-                <option value="ROL_DEGISIKLIGI" th:selected="${selectedAction == 'ROL_DEGISIKLIGI'}">Rol Değişikliği</option>
-                <option value="UYE_AKTIF" th:selected="${selectedAction == 'UYE_AKTIF'}">Üye Aktifleştirme</option>
-                <option value="GERI_BILDIRIM_YANIT" th:selected="${selectedAction == 'GERI_BILDIRIM_YANIT'}">Geri Bildirim Yanıtı</option>
-                <option value="SISTEM_BASLATMA" th:selected="${selectedAction == 'SISTEM_BASLATMA'}">Sistem Başlatma</option>
-            </select>
-            <button type="submit" class="btn btn-secondary">Filtrele</button>
-            <a th:href="@{/admin/audit-logs}" class="btn btn-secondary">Temizle</a>
-        </form>
+        <div class="toolbar-row" style="margin-bottom: 14px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <th:block th:if="${selectedActor != ''}">
+                    <span class="badge badge-info"
+                          th:text="${'Seçili Kişi: ' + actorNameMap.getOrDefault(selectedActor.toLowerCase(), selectedActor)}">Kişi</span>
+                    <a th:href="@{/admin/audit-logs(role=${selectedRole}, action=${selectedAction})}"
+                       class="btn btn-secondary btn-sm">× Tümünü Göster</a>
+                </th:block>
+                <span th:if="${selectedActor == ''}" style="font-size: 0.85rem; color: var(--text-muted);">
+                    Kişi geçmişi için tablodaki isimlere tıklayabilirsin.
+                </span>
+            </div>
+
+            <form th:if="${selectedRole != 'SYSTEM'}" th:action="@{/admin/audit-logs}" method="get" class="filter-bar">
+                <input type="hidden" name="role" th:value="${selectedRole}" th:if="${selectedRole != ''}">
+                <input type="hidden" name="actor" th:value="${selectedActor}" th:if="${selectedActor != ''}">
+                <select name="action" onchange="this.form.submit()">
+                    <option value="">Tüm İşlem Türleri</option>
+                    <th:block th:if="${selectedRole == '' or selectedRole == 'ADMIN'}">
+                        <option value="STOK_ARTIRIM" th:selected="${selectedAction == 'STOK_ARTIRIM'}">Stok Artırımı</option>
+                        <option value="ROL_DEGISIKLIGI" th:selected="${selectedAction == 'ROL_DEGISIKLIGI'}">Rol Değişikliği</option>
+                        <option value="UYE_AKTIF" th:selected="${selectedAction == 'UYE_AKTIF'}">Üye Aktifleştirme</option>
+                        <option value="GERI_BILDIRIM_YANIT" th:selected="${selectedAction == 'GERI_BILDIRIM_YANIT'}">Geri Bildirim Yanıtı</option>
+                    </th:block>
+                    <th:block th:if="${selectedRole == '' or selectedRole == 'LIBRARIAN'}">
+                        <option value="ODUNC_VERME" th:selected="${selectedAction == 'ODUNC_VERME'}">Ödünç Verme</option>
+                        <option value="IADE_ALMA" th:selected="${selectedAction == 'IADE_ALMA'}">İade Alma</option>
+                    </th:block>
+                    <th:block th:if="${selectedRole == '' or selectedRole == 'MEMBER'}">
+                        <option value="REZERVASYON" th:selected="${selectedAction == 'REZERVASYON'}">Rezervasyon</option>
+                        <option value="GERI_BILDIRIM" th:selected="${selectedAction == 'GERI_BILDIRIM'}">Geri Bildirim</option>
+                    </th:block>
+                    <th:block th:if="${selectedRole == ''}">
+                        <option value="SISTEM_BASLATMA" th:selected="${selectedAction == 'SISTEM_BASLATMA'}">Sistem Başlatma</option>
+                    </th:block>
+                </select>
+            </form>
+        </div>
 
         <div class="table-wrapper" th:if="${!#lists.isEmpty(logs)}">
             <table>
                 <thead>
                 <tr>
-                    <th>Tarih / Saat</th>
-                    <th>Kullanıcı</th>
+                    <th>Tarih</th>
+                    <th>Kişi</th>
                     <th>İşlem</th>
-                    <th>Hedef</th>
-                    <th>Detay</th>
+                    <th>Açıklama</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="log : ${logs}">
-                    <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}">2026-12-29 12:00</td>
-                    <td><strong th:text="${log.actor}">admin</strong></td>
-                    <td><span class="badge badge-info" th:text="${log.action}">ISLEM</span></td>
-                    <td th:text="${log.target}">Hedef</td>
-                    <td th:text="${log.details}">Detay</td>
+                <tr th:each="log : ${logs}"
+                    th:with="actorKey=${log.actor.toLowerCase()}, actorRole=${actorRoleMap.getOrDefault(actorKey, 'SYSTEM')}">
+                    <td style="white-space: nowrap; color: var(--text-muted); font-size: 0.85rem;"
+                        th:text="${#temporals.format(log.createdAt, 'dd.MM.yyyy HH:mm')}">02.01.2027 15:11</td>
+                    <td style="white-space: nowrap;">
+                        <a th:href="@{/admin/audit-logs(role=${selectedRole}, actor=${log.actor}, action=${selectedAction})}"
+                           style="color: var(--text); font-weight: 600; text-decoration: none; border-bottom: 1px dashed rgba(129,140,248,0.5);"
+                           th:title="'Sadece bu kişinin geçmişini gör'"
+                           th:text="${actorNameMap.getOrDefault(actorKey, log.actor)}">Kullanıcı</a>
+                        <span th:if="${actorRole == 'ADMIN'}" class="badge badge-danger" style="margin-left: 6px;">Yönetici</span>
+                        <span th:if="${actorRole == 'LIBRARIAN'}" class="badge badge-info" style="margin-left: 6px;">Görevli</span>
+                        <span th:if="${actorRole == 'MEMBER'}" class="badge badge-success" style="margin-left: 6px;">Üye</span>
+                        <span th:if="${actorRole == 'SYSTEM'}" class="badge badge-neutral" style="margin-left: 6px;">Sistem</span>
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <span class="badge badge-neutral" th:switch="${log.action}">
+                            <span th:case="'STOK_ARTIRIM'">Stok Artırımı</span>
+                            <span th:case="'ROL_DEGISIKLIGI'">Rol Değişikliği</span>
+                            <span th:case="'UYE_AKTIF'">Üye Aktifleştirme</span>
+                            <span th:case="'GERI_BILDIRIM_YANIT'">Geri Bildirim Yanıtı</span>
+                            <span th:case="'ODUNC_VERME'">Ödünç Verme</span>
+                            <span th:case="'IADE_ALMA'">İade Alma</span>
+                            <span th:case="'REZERVASYON'">Rezervasyon</span>
+                            <span th:case="'GERI_BILDIRIM'">Geri Bildirim</span>
+                            <span th:case="'SISTEM_BASLATMA'">Sistem Başlatma</span>
+                            <span th:case="*" th:text="${log.action}">İşlem</span>
+                        </span>
+                    </td>
+                    <td>
+                        <strong th:text="${log.target}">Hedef</strong>
+                        <span style="color: var(--text-muted);" th:if="${log.details != null and !log.details.isBlank()}"
+                              th:text="${' — ' + log.details}"> — Detay</span>
+                    </td>
                 </tr>
                 </tbody>
             </table>

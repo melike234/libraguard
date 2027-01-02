@@ -1,6 +1,6 @@
 # LibraGuard - Developer Documentation
 
-LibraGuard is a **Library Management System** built for the Software Verification and Validation (*Yazılım Doğrulama ve Geçerleme*) course to demonstrate an end-to-end **fail-fast dual CI/CD pipeline (GitHub Actions + Jenkins)**, **3-role RBAC**, **18 Thymeleaf dark-mode web screens**, **104 automated tests**, **104 concrete Clean Prompt specs**, and a **4-agent AI test suite** powered by free LLM APIs (Google Gemini / Groq) or local Ollama.
+LibraGuard is a **Library Management System** built for the Software Verification and Validation (*Yazılım Doğrulama ve Geçerleme*) course to demonstrate an end-to-end **fail-fast dual CI/CD pipeline (GitHub Actions + Jenkins)**, **3-role RBAC**, **19 Thymeleaf dark-mode web screens**, **107 automated tests**, **107 concrete Clean Prompt specs**, and a **4-agent AI test suite** powered by free LLM APIs (Google Gemini / Groq) or local Ollama.
 
 Core stack: **Java 17**, **Spring Boot 3.4.3**, **Spring Security (BCrypt)**, **Spring Data JPA**, **H2 (dev/test)** & **PostgreSQL (`prod` profile)**, **Thymeleaf**, **Springdoc OpenAPI / Swagger**, **Spring Boot Actuator**, **JUnit 5 + Mockito + JaCoCo**, **Selenium 4.28.1 (Headless Chrome)**, **Python 3.12 (`requests`)**, and **Docker**.
 
@@ -14,7 +14,7 @@ Core stack: **Java 17**, **Spring Boot 3.4.3**, **Spring Security (BCrypt)**, **
 libraguard/
 ├── .github/
 │   ├── workflows/ci.yml              # GitHub Actions 5-stage fail-fast pipeline
-│   └── prompts/                      # 104 concrete Clean Prompt .prompt.md specs + README.md
+│   └── prompts/                      # 107 concrete Clean Prompt .prompt.md specs + README.md
 ├── ai-agent/                         # 4 Python AI test agents & requirements.txt
 ├── docs/
 │   ├── ER_DIYAGRAMI.md               # 7-table Mermaid ER diagram
@@ -31,7 +31,7 @@ libraguard/
 │   │   └── service/                  # Business rules, LibraryPolicy, Reservation, Feedback, AdminAnalytics, AuditLog
 │   ├── main/resources/
 │   │   ├── static/css/style.css      # Dark-mode responsive UI stylesheet + collapsible sidebar
-│   │   ├── templates/                # 18 Thymeleaf screens + fragments/layout.html
+│   │   ├── templates/                # 19 Thymeleaf screens + fragments/layout.html
 │   │   ├── application.properties    # Default H2 + Actuator + demo seed toggle
 │   │   └── application-prod.properties # PostgreSQL production profile
 │   └── test/java/com/libraguard/     # 22 test classes (unit, controller, integration, e2e, ai)

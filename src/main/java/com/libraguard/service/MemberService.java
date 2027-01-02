@@ -48,26 +48,34 @@ public class MemberService {
 
     @Transactional
     public MemberResponse createMember(MemberRequest request) {
+        String normalizedFullName = request.fullName().trim();
         String normalizedEmail = normalizeEmail(request.email());
         if (memberRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new DuplicateResourceException("Bu e-posta ile kayıtlı bir üye zaten var: " + normalizedEmail);
         }
+        if (memberRepository.existsByFullNameIgnoreCase(normalizedFullName)) {
+            throw new DuplicateResourceException("Bu ad soyad ile kayıtlı bir üye zaten var: " + normalizedFullName);
+        }
 
         boolean active = request.active() != null ? request.active() : true;
-        Member member = new Member(request.fullName().trim(), normalizedEmail, active);
+        Member member = new Member(normalizedFullName, normalizedEmail, active);
         return MemberResponse.from(memberRepository.save(member));
     }
 
     @Transactional
     public MemberResponse updateMember(Long id, MemberRequest request) {
         Member existing = findEntityOrThrow(id);
+        String normalizedFullName = request.fullName().trim();
         String normalizedEmail = normalizeEmail(request.email());
 
         if (memberRepository.existsByEmailIgnoreCaseAndIdNot(normalizedEmail, id)) {
             throw new DuplicateResourceException("Bu e-posta başka bir üyede kullanılıyor: " + normalizedEmail);
         }
+        if (memberRepository.existsByFullNameIgnoreCaseAndIdNot(normalizedFullName, id)) {
+            throw new DuplicateResourceException("Bu ad soyad başka bir üyede kullanılıyor: " + normalizedFullName);
+        }
 
-        existing.setFullName(request.fullName().trim());
+        existing.setFullName(normalizedFullName);
         existing.setEmail(normalizedEmail);
         if (request.active() != null) {
             existing.setActive(request.active());

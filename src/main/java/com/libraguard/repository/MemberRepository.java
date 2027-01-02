@@ -16,6 +16,10 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
+    boolean existsByFullNameIgnoreCase(String fullName);
+
+    boolean existsByFullNameIgnoreCaseAndIdNot(String fullName, Long id);
+
     @Query("""
             SELECT m FROM Member m
             WHERE (:keyword IS NULL OR :keyword = ''

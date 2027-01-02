@@ -73,14 +73,34 @@ class ReservationServiceTest {
         assertThat(res.status()).isEqualTo(ReservationStatus.WAITING);
     }
 
-    // Test: Rafta kopyası olan kitapta rezervasyon yerine ödünç alınması gerektiğini test eder.
+    // Test: Stoktan bağımsız olarak ileri bir tarihe rezervasyon oluşturulabildiğini test eder.
     @Test
-    void reserveBook_rejectsWhenBookHasAvailableCopies() {
-        when(bookService.findEntityOrThrow(1L)).thenReturn(book(1));
+    void reserveBook_allowsReservationWithTargetDateEvenWhenInStock() {
+        java.time.LocalDate futureDate = java.time.LocalDate.now().plusDays(5);
+        when(bookService.findEntityOrThrow(1L)).thenReturn(book(3));
+        when(memberService.findEntityOrThrow(2L)).thenReturn(member(true));
+        when(loanRepository.existsByMemberIdAndBookIdAndStatus(2L, 1L, LoanStatus.ACTIVE)).thenReturn(false);
+        when(reservationRepository.existsByBookIdAndMemberIdAndStatus(1L, 2L, ReservationStatus.WAITING)).thenReturn(false);
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(inv -> {
+            Reservation r = inv.getArgument(0);
+            r.setId(11L);
+            return r;
+        });
+
+        ReservationResponse res = reservationService.reserveBook(1L, 2L, futureDate);
+        assertThat(res.id()).isEqualTo(11L);
+        assertThat(res.targetDate()).isEqualTo(futureDate);
+        assertThat(res.status()).isEqualTo(ReservationStatus.WAITING);
+    }
+
+    // Test: Geçmiş bir tarihe rezervasyon yapılamadığını test eder.
+    @Test
+    void reserveBook_rejectsPastTargetDate() {
+        when(bookService.findEntityOrThrow(1L)).thenReturn(book(2));
         when(memberService.findEntityOrThrow(2L)).thenReturn(member(true));
         when(loanRepository.existsByMemberIdAndBookIdAndStatus(2L, 1L, LoanStatus.ACTIVE)).thenReturn(false);
 
-        assertThatThrownBy(() -> reservationService.reserveBook(1L, 2L))
+        assertThatThrownBy(() -> reservationService.reserveBook(1L, 2L, java.time.LocalDate.now().minusDays(1)))
                 .isInstanceOf(BusinessRuleException.class);
     }
 

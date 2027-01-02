@@ -11,8 +11,23 @@ public record BookResponse(
         Integer totalCopies,
         Integer availableCopies,
         String description,
-        String quote
+        String quote,
+        Integer favoriteCount
 ) {
+    public BookResponse(
+            Long id,
+            String title,
+            String author,
+            String isbn,
+            String category,
+            Integer totalCopies,
+            Integer availableCopies,
+            String description,
+            String quote
+    ) {
+        this(id, title, author, isbn, category, totalCopies, availableCopies, description, quote, 0);
+    }
+
     public static BookResponse from(Book book) {
         return new BookResponse(
                 book.getId(),
@@ -23,7 +38,8 @@ public record BookResponse(
                 book.getTotalCopies(),
                 book.getAvailableCopies(),
                 book.getDescription(),
-                book.getQuote()
+                book.getQuote(),
+                book.getFavoriteCount()
         );
     }
 }

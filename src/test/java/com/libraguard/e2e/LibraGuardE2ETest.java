@@ -290,10 +290,11 @@ class LibraGuardE2ETest {
         driver.get(baseUrl() + "/admin/feedback?tab=complaints");
         assertThat(driver.getPageSource()).contains(subject);
 
-        WebElement replyInput = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input.respond-input")));
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("details.fb-card summary.fb-card-summary"))).click();
+        WebElement replyInput = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("details.fb-card[open] input.respond-input")));
         replyInput.clear();
         replyInput.sendKeys("Admin E2E yaniti " + uniq);
-        driver.findElement(By.cssSelector("form.admin-respond-form button[type='submit']")).click();
+        driver.findElement(By.cssSelector("details.fb-card[open] form.fb-reply-form button[type='submit']")).click();
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".alert-success")));
         assertThat(driver.getPageSource()).contains("Admin E2E yaniti " + uniq);

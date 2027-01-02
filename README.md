@@ -1,6 +1,6 @@
 # LibraGuard – Kütüphane Yönetim Sistemi
 
-Yazılım Doğrulama ve Geçerleme dersi kapsamında geliştirilen **Çift CI/CD (GitHub Actions + Jenkins), 3 Rollü Yetkilendirme, 18 Ekranlık Koyu Tema Web Arayüzü, 50 Kitaplık Katalog, Clean Prompt Mimarisi ve 4 Yapay Zekâ Test Ajanlı Test Otomasyonu** projesi.
+Yazılım Doğrulama ve Geçerleme dersi kapsamında geliştirilen **Çift CI/CD (GitHub Actions + Jenkins), 3 Rollü Yetkilendirme, 19 Ekranlık Koyu Tema Web Arayüzü, 75 Kitaplık Katalog, Clean Prompt Mimarisi ve 4 Yapay Zekâ Test Ajanlı Test Otomasyonu** projesi.
 
 > **Dokümantasyon:** [DeveloperDocs.md](DeveloperDocs.md) · [ER Diyagramı](docs/ER_DIYAGRAMI.md) · [Gereksinimler & Yetki Matrisi](docs/GEREKSINIMLER.md) · [Jenkins & ngrok Rehberi](docs/jenkins-ngrok.md)
 
@@ -27,21 +27,21 @@ Demo hesapların şifresi: `libraguard` (giriş ekranında **Hızlı Test Giriş
 |---|---|---|
 | **`ADMIN`** | `admin` | Tam erişim (Yönetim & Analitik grafikleri, manuel stok artırımı, Şikayet/Öneri analizi & üye aktifleştirme, Audit Log, kullanıcı/rol yönetimi, kitap, üye, ödünç/iade) |
 | **`LIBRARIAN`** | `librarian` | Operasyon Masası (kitap ekle/düzenle/sil, üye yönet, ödünç ver/iade al, gecikmişler; `/admin/**` -> **403**) |
-| **`MEMBER`** | `member`..`member5` | 50 kitaplık katalog (Kart/Liste), detay (açıklama + alıntı), ödünç al, rezervasyon, Şikayet & Öneri, pasif üye aktifleştirme talebi (yönetim -> **403**, girişsiz -> **401**) |
+| **`MEMBER`** | `member`..`member5` | 75 kitaplık katalog (Kart/Liste + Favorilerim), detay (açıklama + alıntı), ödünç al, tarihli rezervasyon, Şikayet & Öneri, pasif üye aktifleştirme talebi (yönetim -> **403**, girişsiz -> **401**) |
 
-## 18 Web Ekranı (Thymeleaf)
+## 19 Web Ekranı (Thymeleaf)
 
-`/login`, `/register`, `/dashboard`, `/books`, `/books/{id}`, `/books/new`, `/books/{id}/edit`, `/members`, `/members/{id}`, `/loans`, `/loans/overdue`, `/my-loans`, `/feedback`, `/profile`, `/admin/users`, `/admin/reports`, `/admin/feedback`, `/admin/audit-logs`, `/access-denied` (403).
+`/login`, `/register`, `/dashboard`, `/books`, `/books/{id}`, `/books/new`, `/books/{id}/edit`, `/members`, `/members/{id}`, `/loans`, `/loans/overdue`, `/my-loans`, `/feedback`, `/profile`, `/admin/stock`, `/admin/users`, `/admin/reports`, `/admin/feedback`, `/admin/audit-logs`, `/access-denied` (403).
 
 ## Test Sayıları & Clean Prompt Yapısı
 
-- **Toplam:** **22 test sınıfı, 104 test — %100 YEŞİL**
-  - `unit/` (**9 sınıf, 51 test**): JUnit 5 + Mockito ile iş kuralları ve sınır değerler
+- **Toplam:** **22 test sınıfı, 107 test — %100 YEŞİL**
+  - `unit/` (**9 sınıf, 54 test**): JUnit 5 + Mockito ile iş kuralları ve sınır değerler
   - `controller/` + `integration/` + Smoke (**8 sınıf, 34 test**): Gerçek Spring Boot + MockMvc + H2 (`400/401/403/404/409`)
   - `e2e/` (**1 sınıf, 9 test**): Selenium Headless Chrome + hata anında otomatik PNG ekran görüntüsü (`TestWatcher`)
   - `ai/` (**4 sınıf, 10 test**): AI Gap, Fonksiyonel, Güvenlik ve Performans test paketleri
 - **JaCoCo Kod Kapsama:** Alt eşik **`%60`**, güncel satır kapsama **`%85.2`** (`target/site/jacoco/index.html`)
-- **Clean Prompt Şablonları:** [.github/prompts/README.md](.github/prompts/README.md) — her test sınıfı için klasör ve her test metodu için somut `Given/When/Then` içeren **104 `.prompt.md`** dosyası.
+- **Clean Prompt Şablonları:** [.github/prompts/README.md](.github/prompts/README.md) — her test sınıfı için klasör ve her test metodu için somut `Given/When/Then` içeren **107 `.prompt.md`** dosyası.
 
 ## AI Agent Suite (4 Ajan — Ücretsiz LLM / Ollama Destekli)
 

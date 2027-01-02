@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -34,6 +35,9 @@ public class Reservation {
     @Column(nullable = false, length = 20)
     private ReservationStatus status = ReservationStatus.WAITING;
 
+    @Column(name = "target_date")
+    private LocalDate targetDate;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -41,8 +45,13 @@ public class Reservation {
     }
 
     public Reservation(Book book, Member member) {
+        this(book, member, LocalDate.now());
+    }
+
+    public Reservation(Book book, Member member, LocalDate targetDate) {
         this.book = book;
         this.member = member;
+        this.targetDate = targetDate != null ? targetDate : LocalDate.now();
         this.status = ReservationStatus.WAITING;
         this.createdAt = LocalDateTime.now();
     }
@@ -77,6 +86,14 @@ public class Reservation {
 
     public void setStatus(ReservationStatus status) {
         this.status = status;
+    }
+
+    public LocalDate getTargetDate() {
+        return targetDate;
+    }
+
+    public void setTargetDate(LocalDate targetDate) {
+        this.targetDate = targetDate;
     }
 
     public LocalDateTime getCreatedAt() {

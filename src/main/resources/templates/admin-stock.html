@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stok Yönetimi | LibraGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${activePage}, ${currentUser})}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Stok Yönetimi</h1>
+            <p class="page-subtitle">Tükenen veya sıra bekleyen kitapları takip et, istediğin adette yeni kopya ekle</p>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card stock-alert-card" th:if="${!#lists.isEmpty(stockAlerts)}">
+        <div class="section-head-row">
+            <h2>Stok Artırım Uyarıları (<span th:text="${#lists.size(stockAlerts)}">0</span>)</h2>
+            <span class="badge badge-warning">Yüksek Talep / Tükenenler</span>
+        </div>
+        <div class="stock-alert-list">
+            <div class="stock-alert-item" th:each="alert : ${stockAlerts}">
+                <div>
+                    <div class="stock-alert-title">
+                        <a th:href="@{/books/{id}(id=${alert.bookId})}" th:text="${alert.title}">Kitap</a>
+                        <span class="stock-alert-author" th:text="' · ' + ${alert.author}">Yazar</span>
+                    </div>
+                    <div class="stock-alert-meta">
+                        <span class="badge badge-danger" th:text="${alert.reason}">Stok tükendi</span>
+                        <span th:text="${'Toplam: ' + alert.totalCopies + ' · Rafta: ' + alert.availableCopies + ' · Ödünç: ' + alert.loanCount}">Detay</span>
+                    </div>
+                </div>
+                <form th:action="@{/admin/books/{id}/restock(id=${alert.bookId})}" method="post"
+                      class="inline-form" style="display:flex; align-items:center; gap:8px;">
+                    <input type="hidden" name="redirectTo" value="/admin/stock">
+                    <input type="number" name="addCopies" min="1" max="50" required
+                           placeholder="Adet" style="width:84px; padding:7px 10px;">
+                    <button type="submit" class="btn btn-primary btn-sm">Stok Ekle</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="card" th:if="${#lists.isEmpty(stockAlerts)}">
+        <p class="page-subtitle" style="margin:0; color:#34d399;">
+            Tüm kitaplarda yeterli stok bulunuyor — şu an kritik stok uyarısı yok.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>Tüm Kitap Stokları (<span th:text="${#lists.size(books)}">0</span>)</h2>
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(books)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Kitap</th>
+                    <th>Kategori</th>
+                    <th>Toplam</th>
+                    <th>Rafta</th>
+                    <th>Hızlı Stok Ekle</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="book : ${books}">
+                    <td>
+                        <a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Kitap</a>
+                        <div style="font-size:0.78rem; color:#94a3b8;" th:text="${book.author}">Yazar</div>
+                    </td>
+                    <td><span class="badge badge-neutral" th:text="${book.category}">Kategori</span></td>
+                    <td th:text="${book.totalCopies}">0</td>
+                    <td>
+                        <span th:if="${book.availableCopies > 0}" class="badge badge-success" th:text="${book.availableCopies}">1</span>
+                        <span th:if="${book.availableCopies == 0}" class="badge badge-danger">0 (Tükendi)</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/books/{id}/restock(id=${book.id})}" method="post"
+                              style="display:flex; align-items:center; gap:6px;">
+                            <input type="hidden" name="redirectTo" value="/admin/stock">
+                            <input type="number" name="addCopies" min="1" max="50" required
+                                   placeholder="Adet" style="width:74px; padding:5px 8px;">
+                            <button type="submit" class="btn btn-secondary btn-sm">+ Ekle</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

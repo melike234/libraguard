@@ -1,6 +1,6 @@
 # Test prompt'ları
 
-Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**22 test sınıfı, 104 prompt**).
+Her klasör bir test sınıfına, her dosya o sınıftaki bir test case'ine karşılık gelir (**22 test sınıfı, 107 prompt**).
 
 ## Agent modunda kullanım
 
@@ -187,7 +187,7 @@ Kimlik doğrulama ve rol yönetimi birim testleri
 | [changeRole_throwsWhenUserMissing](AuthServiceTest/changeRole_throwsWhenUserMissing.prompt.md) | `changeRole_throwsWhenUserMissing` davranışını doğrula (change Role throws When User Missing). |
 | [changePassword_rejectsWrongCurrentPassword](AuthServiceTest/changePassword_rejectsWrongCurrentPassword.prompt.md) | `changePassword_rejectsWrongCurrentPassword` davranışını doğrula (change Password rejects Wrong Current Password). |
 
-## BookServiceTest (9)
+## BookServiceTest (10)
 
 Kitap iş kuralları birim testleri
 
@@ -197,6 +197,7 @@ Kitap iş kuralları birim testleri
 | [createBook_acceptsTenDigitIsbn](BookServiceTest/createBook_acceptsTenDigitIsbn.prompt.md) | `createBook_acceptsTenDigitIsbn` davranışını doğrula (create Book accepts Ten Digit Isbn). |
 | [createBook_rejectsInvalidIsbnLengthOrLetters](BookServiceTest/createBook_rejectsInvalidIsbnLengthOrLetters.prompt.md) | `createBook_rejectsInvalidIsbnLengthOrLetters` davranışını doğrula (create Book rejects Invalid Isbn Length Or Letters). |
 | [createBook_rejectsDuplicateIsbn](BookServiceTest/createBook_rejectsDuplicateIsbn.prompt.md) | `createBook_rejectsDuplicateIsbn` davranışını doğrula (create Book rejects Duplicate Isbn). |
+| [createBook_rejectsDuplicateTitle](BookServiceTest/createBook_rejectsDuplicateTitle.prompt.md) | `createBook_rejectsDuplicateTitle` davranışını doğrula (create Book rejects Duplicate Title). |
 | [createBook_rejectsAvailableGreaterThanTotal](BookServiceTest/createBook_rejectsAvailableGreaterThanTotal.prompt.md) | `createBook_rejectsAvailableGreaterThanTotal` davranışını doğrula (create Book rejects Available Greater Than Total). |
 | [getBookById_throwsWhenNotFound](BookServiceTest/getBookById_throwsWhenNotFound.prompt.md) | `getBookById_throwsWhenNotFound` davranışını doğrula (get Book By Id throws When Not Found). |
 | [updateBook_rejectsTotalBelowBorrowedCount](BookServiceTest/updateBook_rejectsTotalBelowBorrowedCount.prompt.md) | `updateBook_rejectsTotalBelowBorrowedCount` davranışını doğrula (update Book rejects Total Below Borrowed Count). |
@@ -243,7 +244,7 @@ Kütüphane ceza ve süre sınır değer testleri
 | [returnBook_rejectsAlreadyReturnedLoan](LoanServiceTest/returnBook_rejectsAlreadyReturnedLoan.prompt.md) | `returnBook_rejectsAlreadyReturnedLoan` davranışını doğrula (return Book rejects Already Returned Loan). |
 | [getLoanById_throwsWhenNotFound](LoanServiceTest/getLoanById_throwsWhenNotFound.prompt.md) | `getLoanById_throwsWhenNotFound` davranışını doğrula (get Loan By Id throws When Not Found). |
 
-## MemberServiceTest (8)
+## MemberServiceTest (9)
 
 Üye iş kuralları birim testleri
 
@@ -252,20 +253,22 @@ Kütüphane ceza ve süre sınır değer testleri
 | [createMember_normalizesEmailAndDefaultsActiveToTrue](MemberServiceTest/createMember_normalizesEmailAndDefaultsActiveToTrue.prompt.md) | `createMember_normalizesEmailAndDefaultsActiveToTrue` davranışını doğrula (create Member normalizes Email And Defaults Active To True). |
 | [createMember_respectsExplicitInactiveFlag](MemberServiceTest/createMember_respectsExplicitInactiveFlag.prompt.md) | `createMember_respectsExplicitInactiveFlag` davranışını doğrula (create Member respects Explicit Inactive Flag). |
 | [createMember_rejectsDuplicateEmail](MemberServiceTest/createMember_rejectsDuplicateEmail.prompt.md) | `createMember_rejectsDuplicateEmail` davranışını doğrula (create Member rejects Duplicate Email). |
+| [createMember_rejectsDuplicateFullName](MemberServiceTest/createMember_rejectsDuplicateFullName.prompt.md) | `createMember_rejectsDuplicateFullName` davranışını doğrula (create Member rejects Duplicate Full Name). |
 | [getMemberById_throwsWhenNotFound](MemberServiceTest/getMemberById_throwsWhenNotFound.prompt.md) | `getMemberById_throwsWhenNotFound` davranışını doğrula (get Member By Id throws When Not Found). |
 | [updateMember_updatesFieldsAndPreservesStatusWhenActiveIsNull](MemberServiceTest/updateMember_updatesFieldsAndPreservesStatusWhenActiveIsNull.prompt.md) | `updateMember_updatesFieldsAndPreservesStatusWhenActiveIsNull` davranışını doğrula (update Member updates Fields And Preserves Status When Active Is Null). |
 | [updateMember_rejectsEmailUsedByAnotherMember](MemberServiceTest/updateMember_rejectsEmailUsedByAnotherMember.prompt.md) | `updateMember_rejectsEmailUsedByAnotherMember` davranışını doğrula (update Member rejects Email Used By Another Member). |
 | [updateMemberStatus_togglesActiveState](MemberServiceTest/updateMemberStatus_togglesActiveState.prompt.md) | `updateMemberStatus_togglesActiveState` davranışını doğrula (update Member Status toggles Active State). |
 | [deleteMember_deletesExistingRecord](MemberServiceTest/deleteMember_deletesExistingRecord.prompt.md) | `deleteMember_deletesExistingRecord` davranışını doğrula (delete Member deletes Existing Record). |
 
-## ReservationServiceTest (5)
+## ReservationServiceTest (6)
 
 Kitap rezervasyonu ve sıra kuralları birim testleri
 
 | Prompt | Doğruladığı davranış |
 |---|---|
 | [reserveBook_createsWaitingReservationWhenOutOfStock](ReservationServiceTest/reserveBook_createsWaitingReservationWhenOutOfStock.prompt.md) | `reserveBook_createsWaitingReservationWhenOutOfStock` davranışını doğrula (reserve Book creates Waiting Reservation When Out Of Stock). |
-| [reserveBook_rejectsWhenBookHasAvailableCopies](ReservationServiceTest/reserveBook_rejectsWhenBookHasAvailableCopies.prompt.md) | `reserveBook_rejectsWhenBookHasAvailableCopies` davranışını doğrula (reserve Book rejects When Book Has Available Copies). |
+| [reserveBook_allowsReservationWithTargetDateEvenWhenInStock](ReservationServiceTest/reserveBook_allowsReservationWithTargetDateEvenWhenInStock.prompt.md) | `reserveBook_allowsReservationWithTargetDateEvenWhenInStock` davranışını doğrula (reserve Book allows Reservation With Target Date Even When In Stock). |
+| [reserveBook_rejectsPastTargetDate](ReservationServiceTest/reserveBook_rejectsPastTargetDate.prompt.md) | `reserveBook_rejectsPastTargetDate` davranışını doğrula (reserve Book rejects Past Target Date). |
 | [reserveBook_rejectsWhenAlreadyBorrowedBySameMember](ReservationServiceTest/reserveBook_rejectsWhenAlreadyBorrowedBySameMember.prompt.md) | `reserveBook_rejectsWhenAlreadyBorrowedBySameMember` davranışını doğrula (reserve Book rejects When Already Borrowed By Same Member). |
 | [reserveBook_rejectsDuplicateWaitingReservation](ReservationServiceTest/reserveBook_rejectsDuplicateWaitingReservation.prompt.md) | `reserveBook_rejectsDuplicateWaitingReservation` davranışını doğrula (reserve Book rejects Duplicate Waiting Reservation). |
 | [cancelReservation_blocksCancellingAnotherMembersReservation](ReservationServiceTest/cancelReservation_blocksCancellingAnotherMembersReservation.prompt.md) | `cancelReservation_blocksCancellingAnotherMembersReservation` davranışını doğrula (cancel Reservation blocks Cancelling Another Members Reservation). |

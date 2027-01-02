@@ -74,6 +74,18 @@ class MemberServiceTest {
                 .isInstanceOf(DuplicateResourceException.class);
     }
 
+    // Test: Aynı ad soyad ile ikinci üyenin kaydedilemediğini test eder.
+    @Test
+    void createMember_rejectsDuplicateFullName() {
+        MemberRequest req = new MemberRequest("  Ayse Yilmaz  ", "farkli@example.com", true);
+        when(memberRepository.existsByEmailIgnoreCase("farkli@example.com")).thenReturn(false);
+        when(memberRepository.existsByFullNameIgnoreCase("Ayse Yilmaz")).thenReturn(true);
+
+        assertThatThrownBy(() -> memberService.createMember(req))
+                .isInstanceOf(DuplicateResourceException.class)
+                .hasMessageContaining("Ayse Yilmaz");
+    }
+
     // Test: Olmayan üye ID'si sorulduğunda hata fırlatıldığını test eder.
     @Test
     void getMemberById_throwsWhenNotFound() {

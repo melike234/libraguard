@@ -112,4 +112,12 @@ public class AdminAnalyticsService {
                 .limit(limit)
                 .collect(LinkedHashMap::new, (m, e) -> m.put(e.getKey(), e.getValue()), Map::putAll);
     }
+
+    public Map<String, Long> getTopFavoritedBooks(int limit) {
+        return bookService.listBooks(null, null).stream()
+                .filter(b -> b.favoriteCount() != null && b.favoriteCount() > 0)
+                .sorted(Comparator.comparingInt(BookResponse::favoriteCount).reversed())
+                .limit(limit)
+                .collect(LinkedHashMap::new, (m, b) -> m.put(b.title(), b.favoriteCount().longValue()), Map::putAll);
+    }
 }

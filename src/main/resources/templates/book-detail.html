@@ -23,10 +23,13 @@
                       th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" style="display:inline;">
                     <button type="submit" class="btn btn-primary">Ödünç Al</button>
                 </form>
-                <form th:if="${(alreadyBorrowed == null or !alreadyBorrowed) and (alreadyReserved == null or !alreadyReserved) and book.availableCopies == 0}"
-                      th:action="@{/books/{id}/reserve(id=${book.id})}" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-warning">Rezerve Et</button>
-                </form>
+                <button type="button"
+                        th:if="${(alreadyBorrowed == null or !alreadyBorrowed) and (alreadyReserved == null or !alreadyReserved)}"
+                        class="btn btn-warning"
+                        onclick="openDetailReserveModal()">Rezerve Et</button>
+                <button type="button" id="detailFavBtn" class="btn btn-secondary"
+                        th:attr="data-fav-id=${book.id}" onclick="toggleDetailFavorite()">♡ Beğen</button>
+                <a th:href="@{/feedback(bookTitle=${book.title})}" class="btn btn-secondary">Şikayet / Öneri</a>
             </th:block>
             <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
                th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-primary">Düzenle</a>
@@ -93,6 +96,54 @@
             <div class="book-quote-author" th:text="${'— ' + book.author}">— Yazar</div>
         </div>
     </section>
+
+    <dialog id="detailReserveModal" class="reserve-modal" th:if="${currentRole == 'MEMBER'}">
+        <form th:action="@{/books/{id}/reserve(id=${book.id})}" method="post">
+            <h3 style="margin: 0 0 6px;">Kitap Rezerve Et</h3>
+            <p class="page-subtitle" style="margin: 0 0 16px;" th:text="${book.title}">Kitap Adı</p>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label for="detailReserveDate">Rezervasyon Tarihi</label>
+                <input id="detailReserveDate" name="targetDate" type="date" required>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('detailReserveModal').close()">Vazgeç</button>
+                <button type="submit" class="btn btn-warning btn-sm">Rezervasyonu Onayla</button>
+            </div>
+        </form>
+    </dialog>
 </main>
+<script th:if="${currentRole == 'MEMBER'}" th:inline="javascript">
+    function openDetailReserveModal() {
+        const modal = document.getElementById('detailReserveModal');
+        const dateInput = document.getElementById('detailReserveDate');
+        const today = new Date();
+        const tomorrow = new Date(today.getTime() + 86400000);
+        dateInput.min = today.toISOString().split('T')[0];
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+        modal.showModal();
+    }
+    const DETAIL_FAV_KEY = 'libraguard_favs_' + /*[[${currentUser}]]*/ 'user';
+    function syncDetailFav() {
+        const btn = document.getElementById('detailFavBtn');
+        if (!btn) return;
+        const id = String(btn.getAttribute('data-fav-id'));
+        let favs = new Set();
+        try { favs = new Set(JSON.parse(localStorage.getItem(DETAIL_FAV_KEY) || '[]').map(String)); } catch (e) {}
+        const liked = favs.has(id);
+        btn.textContent = liked ? '♥ Beğenildi' : '♡ Beğen';
+        btn.classList.toggle('fav-active-btn', liked);
+    }
+    function toggleDetailFavorite() {
+        const btn = document.getElementById('detailFavBtn');
+        if (!btn) return;
+        const id = String(btn.getAttribute('data-fav-id'));
+        let favs = new Set();
+        try { favs = new Set(JSON.parse(localStorage.getItem(DETAIL_FAV_KEY) || '[]').map(String)); } catch (e) {}
+        if (favs.has(id)) favs.delete(id); else favs.add(id);
+        try { localStorage.setItem(DETAIL_FAV_KEY, JSON.stringify(Array.from(favs))); } catch (e) {}
+        syncDetailFav();
+    }
+    syncDetailFav();
+</script>
 </body>
 </html>

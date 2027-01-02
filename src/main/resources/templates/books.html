@@ -53,19 +53,23 @@
     <section class="card">
         <div class="toolbar-row">
             <form th:action="@{/books}" method="get" class="filter-bar">
-                <input name="query" type="text" th:value="${query}" placeholder="Başlık, yazar veya ISBN ara...">
-                <select name="category">
+                <div class="search-group">
+                    <input name="query" type="text" th:value="${query}" placeholder="Başlık, yazar veya ISBN ara...">
+                    <button type="submit" class="search-btn">Bul</button>
+                </div>
+                <select name="category" onchange="this.form.submit()">
                     <option value="">Tüm Kategoriler</option>
                     <option th:each="cat : ${categories}"
                             th:value="${cat}"
                             th:text="${cat}"
                             th:selected="${cat.equalsIgnoreCase(selectedCategory)}"></option>
                 </select>
-                <button type="submit" class="btn btn-secondary">Filtrele</button>
-                <a th:href="@{/books}" class="btn btn-secondary">Temizle</a>
+                <a th:if="${(query != null and !query.isEmpty()) or (selectedCategory != null and !selectedCategory.isEmpty())}"
+                   th:href="@{/books}" class="btn btn-secondary btn-sm">Temizle</a>
             </form>
 
             <div class="view-switcher" role="group" aria-label="Görünüm Seçimi">
+                <button th:if="${currentRole == 'MEMBER'}" type="button" id="btnFavFilter" class="view-btn" onclick="toggleFavFilter()">♡ Beğendiklerim (<span id="favCountBadge">0</span>)</button>
                 <button type="button" id="btnGridView" class="view-btn active" onclick="setBookView('grid')">⊞ Kart Görünümü</button>
                 <button type="button" id="btnListView" class="view-btn" onclick="setBookView('list')">☰ Liste Görünümü</button>
             </div>
@@ -73,14 +77,19 @@
 
         <!-- KART (GORSELLI) GORUNUM -->
         <div id="booksGridView" class="book-grid" th:if="${!#lists.isEmpty(books)}">
-            <article class="book-card" th:each="book : ${books}">
+            <article class="book-card" th:each="book : ${books}" th:attr="data-book-id=${book.id}">
                 <div>
                     <div class="book-card-head">
                         <div>
                             <a class="book-card-title" th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Kitap Adı</a>
                             <div class="book-card-author" th:text="${book.author}">Yazar</div>
                         </div>
-                        <a class="book-arrow" th:href="@{/books/{id}(id=${book.id})}" title="Kitap Detayı">↗</a>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <button th:if="${currentRole == 'MEMBER'}" type="button" class="fav-btn"
+                                    th:attr="data-fav-id=${book.id}" onclick="toggleFavorite(this)"
+                                    title="Beğen / Beğenilenlerden Çıkar">♡</button>
+                            <a class="book-arrow" th:href="@{/books/{id}(id=${book.id})}" title="Kitap Detayı">↗</a>
+                        </div>
                     </div>
 
                     <a th:href="@{/books/{id}(id=${book.id})}" class="book-cover-stage">
@@ -114,10 +123,11 @@
                                   th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" style="display:inline;">
                                 <button type="submit" class="btn btn-primary btn-sm">Ödünç Al</button>
                             </form>
-                            <form th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and (myReservedBookIds == null or !myReservedBookIds.contains(book.id)) and book.availableCopies == 0}"
-                                  th:action="@{/books/{id}/reserve(id=${book.id})}" method="post" style="display:inline;">
-                                <button type="submit" class="btn btn-warning btn-sm">Rezerve Et</button>
-                            </form>
+                            <button type="button"
+                                    th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and (myReservedBookIds == null or !myReservedBookIds.contains(book.id))}"
+                                    class="btn btn-warning btn-sm"
+                                    th:attr="data-book-id=${book.id}, data-book-title=${book.title}"
+                                    onclick="openReserveModal(this)">Rezerve Et</button>
                         </th:block>
                         <th:block th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}">
                             <a th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-secondary btn-sm">Düzenle</a>
@@ -145,7 +155,7 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="book : ${books}">
+                <tr th:each="book : ${books}" th:attr="data-book-id=${book.id}">
                     <td th:text="${book.id}">1</td>
                     <td><a class="book-card-title" th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Başlık</a></td>
                     <td th:text="${book.author}">Yazar</td>
@@ -157,6 +167,9 @@
                         <span th:if="${book.availableCopies == 0}" class="badge badge-danger">Tükendi</span>
                     </td>
                     <td>
+                        <button th:if="${currentRole == 'MEMBER'}" type="button" class="fav-btn"
+                                th:attr="data-fav-id=${book.id}" onclick="toggleFavorite(this)"
+                                title="Beğen / Beğenilenlerden Çıkar" style="margin-right:4px;">♡</button>
                         <a th:href="@{/books/{id}(id=${book.id})}" class="btn btn-secondary btn-sm">Detay</a>
                         <th:block th:if="${currentRole == 'MEMBER'}">
                             <span th:if="${myBorrowedBookIds != null and myBorrowedBookIds.contains(book.id)}"
@@ -167,10 +180,11 @@
                                   th:action="@{/books/{id}/borrow(id=${book.id})}" method="post" style="display:inline;">
                                 <button type="submit" class="btn btn-primary btn-sm">Ödünç Al</button>
                             </form>
-                            <form th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and (myReservedBookIds == null or !myReservedBookIds.contains(book.id)) and book.availableCopies == 0}"
-                                  th:action="@{/books/{id}/reserve(id=${book.id})}" method="post" style="display:inline;">
-                                <button type="submit" class="btn btn-warning btn-sm">Rezerve Et</button>
-                            </form>
+                            <button type="button"
+                                    th:if="${(myBorrowedBookIds == null or !myBorrowedBookIds.contains(book.id)) and (myReservedBookIds == null or !myReservedBookIds.contains(book.id))}"
+                                    class="btn btn-warning btn-sm"
+                                    th:attr="data-book-id=${book.id}, data-book-title=${book.title}"
+                                    onclick="openReserveModal(this)">Rezerve Et</button>
                         </th:block>
                         <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
                            th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-secondary btn-sm">Düzenle</a>
@@ -185,9 +199,42 @@
         </div>
 
         <p th:if="${#lists.isEmpty(books)}" class="page-subtitle">Aramanızla eşleşen kitap bulunamadı.</p>
+        <p id="favEmptyMsg" class="page-subtitle" style="display:none; margin-top: 12px;">Henüz favori kitabın yok. Kitaplardaki ♡ butonuna tıklayarak beğendiklerini buraya ekleyebilirsin.</p>
     </section>
+
+    <dialog id="reserveModal" class="reserve-modal" th:if="${currentRole == 'MEMBER'}">
+        <form id="reserveModalForm" th:action="@{/books/0/reserve}" method="post">
+            <h3 style="margin: 0 0 6px;">Kitap Rezerve Et</h3>
+            <p id="reserveBookTitle" class="page-subtitle" style="margin: 0 0 16px;">Kitap Adı</p>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label for="reserveTargetDate">Rezervasyon Tarihi</label>
+                <input id="reserveTargetDate" name="targetDate" type="date" required>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('reserveModal').close()">Vazgeç</button>
+                <button type="submit" class="btn btn-warning btn-sm">Rezervasyonu Onayla</button>
+            </div>
+        </form>
+    </dialog>
 </main>
-<script>
+<script th:inline="javascript">
+    function openReserveModal(btn) {
+        const modal = document.getElementById('reserveModal');
+        const form = document.getElementById('reserveModalForm');
+        const titleEl = document.getElementById('reserveBookTitle');
+        const dateInput = document.getElementById('reserveTargetDate');
+        if (!modal || !form) return;
+        const bookId = btn.getAttribute('data-book-id');
+        const bookTitle = btn.getAttribute('data-book-title');
+        form.setAttribute('action', '/books/' + bookId + '/reserve');
+        titleEl.textContent = bookTitle;
+        const today = new Date();
+        const minStr = today.toISOString().split('T')[0];
+        const tomorrow = new Date(today.getTime() + 86400000);
+        dateInput.min = minStr;
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+        modal.showModal();
+    }
     function setBookView(mode) {
         const grid = document.getElementById('booksGridView');
         const list = document.getElementById('booksListView');
@@ -211,6 +258,62 @@
         const saved = localStorage.getItem('libraguard_books_view');
         if (saved === 'list') setBookView('list');
     } catch (e) {}
+
+    const FAV_KEY = 'libraguard_favs_' + /*[[${currentUser}]]*/ 'user';
+    let favOnly = new URLSearchParams(window.location.search).get('favorites') === 'true';
+
+    function getFavSet() {
+        try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]').map(String)); }
+        catch (e) { return new Set(); }
+    }
+    function saveFavSet(set) {
+        try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+    }
+    function syncFavUi() {
+        const favs = getFavSet();
+        const badge = document.getElementById('favCountBadge');
+        if (badge) badge.textContent = String(favs.size);
+        const btnFilter = document.getElementById('btnFavFilter');
+        if (btnFilter) btnFilter.classList.toggle('active', favOnly);
+        const navBooks = document.getElementById('navBooksLink');
+        const navFavs = document.getElementById('navFavoritesLink');
+        if (navBooks && navFavs) {
+            navFavs.classList.toggle('active', favOnly);
+            navBooks.classList.toggle('active', !favOnly);
+        }
+        document.querySelectorAll('.fav-btn[data-fav-id]').forEach(btn => {
+            const id = String(btn.getAttribute('data-fav-id'));
+            const liked = favs.has(id);
+            btn.textContent = liked ? '♥' : '♡';
+            btn.classList.toggle('active', liked);
+        });
+        let visibleCount = 0;
+        document.querySelectorAll('#booksGridView [data-book-id]').forEach(el => {
+            const show = !favOnly || favs.has(String(el.getAttribute('data-book-id')));
+            el.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+        });
+        document.querySelectorAll('#booksListView tbody tr[data-book-id]').forEach(el => {
+            const show = !favOnly || favs.has(String(el.getAttribute('data-book-id')));
+            el.style.display = show ? '' : 'none';
+        });
+        const emptyMsg = document.getElementById('favEmptyMsg');
+        if (emptyMsg) emptyMsg.style.display = (favOnly && visibleCount === 0) ? 'block' : 'none';
+    }
+    function toggleFavorite(btn) {
+        const id = String(btn.getAttribute('data-fav-id'));
+        const favs = getFavSet();
+        if (favs.has(id)) favs.delete(id); else favs.add(id);
+        saveFavSet(favs);
+        syncFavUi();
+    }
+    function toggleFavFilter() {
+        favOnly = !favOnly;
+        const btn = document.getElementById('btnFavFilter');
+        if (btn) btn.classList.toggle('active', favOnly);
+        syncFavUi();
+    }
+    syncFavUi();
 </script>
 </body>
 </html>

@@ -37,6 +37,7 @@
                         <option value="Yeni Kitap Talebi">Yeni Kitap Talebi</option>
                         <option value="Stok Yetersizliği">Stok Yetersizliği</option>
                         <option value="Fiziksel Durum">Kitap Fiziksel Durumu</option>
+                        <option value="Uygunsuz / Sorunlu İçerik">Uygunsuz / Sorunlu İçerik</option>
                         <option value="Süre / Ceza">Ödünç Süresi / Ceza</option>
                         <option value="Arayüz / Kullanım">Arayüz / Kullanım</option>
                         <option value="Genel">Genel</option>
@@ -90,5 +91,15 @@
         </p>
     </section>
 </main>
+<script>
+    (function() {
+        const bookTitle = new URLSearchParams(window.location.search).get('bookTitle');
+        const subjectEl = document.getElementById('subject');
+        if (bookTitle && subjectEl && !subjectEl.value) {
+            subjectEl.value = bookTitle + ' hakkında';
+            subjectEl.focus();
+        }
+    })();
+</script>
 </body>
 </html>

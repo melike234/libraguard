@@ -39,6 +39,9 @@ public class Book {
     @Column(length = 500)
     private String quote;
 
+    @Column(name = "favorite_count", nullable = false)
+    private Integer favoriteCount = 0;
+
     public Book() {
     }
 
@@ -136,5 +139,13 @@ public class Book {
 
     public void setQuote(String quote) {
         this.quote = quote;
+    }
+
+    public Integer getFavoriteCount() {
+        return favoriteCount != null ? favoriteCount : 0;
+    }
+
+    public void setFavoriteCount(Integer favoriteCount) {
+        this.favoriteCount = favoriteCount != null ? favoriteCount : 0;
     }
 }
