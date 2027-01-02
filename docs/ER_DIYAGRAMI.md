@@ -24,6 +24,7 @@ erDiagram
         int available_copies
         varchar description
         varchar quote
+        int favorite_count "En cok favorilenenler"
     }
 
     MEMBERS {
@@ -50,6 +51,7 @@ erDiagram
         bigint book_id FK
         bigint member_id FK
         varchar status "WAITING | COMPLETED | CANCELLED"
+        date target_date "Hedef rezervasyon tarihi"
         timestamp created_at
     }
 
@@ -84,9 +86,9 @@ erDiagram
 
 ## Tablo Özeti
 - **`users`**: BCrypt ile şifrelenmiş kullanıcı hesapları ve 3 rol (`ADMIN`, `LIBRARIAN`, `MEMBER`).
-- **`books`**: 10/13 haneli benzersiz ISBN, stok bilgisi, açıklama ve alıntı alanları.
-- **`members`**: Kütüphane üyeleri ve aktif/pasif durumu.
+- **`books`**: 10/13 haneli benzersiz ISBN ve benzersiz kitap adı, stok bilgisi, açıklama, alıntı ve favori sayısı (`favorite_count`).
+- **`members`**: Benzersiz ad soyad ve e-posta ile kütüphane üyeleri ve aktif/pasif durumu.
 - **`loans`**: Ödünç/iade kayıtları, son teslim tarihi ve gecikme cezası.
-- **`reservations`**: Tükenen kitaplar için sıra bekleme kayıtları.
+- **`reservations`**: Stoktan bağımsız olarak belirtilen hedef tarihe (`target_date`) göre oluşturulan rezervasyon kayıtları.
 - **`feedbacks`**: Üyelerden gelen şikayet, öneri ve pasif üyelik aktifleştirme talepleri + yönetici yanıtları.
-- **`audit_logs`**: Kritik yönetici işlemlerinin (stok artırım, rol değişikliği, üye aktifleştirme, yanıt) izlenebilirlik kayıtları.
+- **`audit_logs`**: Rol ve kişi bazlı filtrelenebilir sistem işlem geçmişi kayıtları (stok artırım, rol değişikliği, üye aktifleştirme, geri bildirim, ödünç/iade, rezervasyon).
