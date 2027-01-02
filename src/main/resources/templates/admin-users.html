@@ -32,11 +32,16 @@
                     <td th:text="${u.username + (u.username == currentUser ? ' (Siz)' : '')}">admin</td>
                     <td th:text="${u.fullName}">Ad</td>
                     <td th:text="${u.email}">eposta</td>
-                    <td><span class="badge badge-neutral" th:text="${u.role}">ADMIN</span></td>
+                    <td>
+                        <span th:if="${u.role.name() == 'ADMIN'}" class="badge badge-danger">Yönetici (ADMIN)</span>
+                        <span th:if="${u.role.name() == 'LIBRARIAN'}" class="badge badge-info">Kütüphaneci (LIBRARIAN)</span>
+                        <span th:if="${u.role.name() == 'MEMBER'}" class="badge badge-success">Üye (MEMBER)</span>
+                    </td>
                     <td>
                         <form th:if="${u.username != currentUser}" th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" style="display:flex; gap:8px;">
-                            <select name="role" style="min-width:130px;">
-                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}"></option>
+                            <select name="role" style="min-width:165px;">
+                                <option th:each="r : ${roles}" th:value="${r}" th:selected="${r == u.role}"
+                                        th:text="${r.name() == 'ADMIN' ? 'Yönetici (ADMIN)' : (r.name() == 'LIBRARIAN' ? 'Kütüphaneci (LIBRARIAN)' : 'Üye (MEMBER)')}"></option>
                             </select>
                             <button type="submit" class="btn btn-primary btn-sm">Kaydet</button>
                         </form>

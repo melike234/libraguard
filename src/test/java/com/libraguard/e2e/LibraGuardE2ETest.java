@@ -213,7 +213,7 @@ class LibraGuardE2ETest {
         driver.findElement(By.id("title")).sendKeys("Selenium E2E Kitabi " + uniq);
         driver.findElement(By.id("author")).sendKeys("Test Yazar");
         driver.findElement(By.id("isbn")).sendKeys(isbn);
-        driver.findElement(By.id("category")).sendKeys("Test");
+        new Select(driver.findElement(By.id("category"))).selectByValue("Yazılım");
         WebElement copies = driver.findElement(By.id("totalCopies"));
         copies.clear();
         copies.sendKeys("2");

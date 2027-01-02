@@ -35,7 +35,25 @@
             </div>
             <div class="form-group">
                 <label for="category">Kategori</label>
-                <input id="category" name="category" type="text" required th:value="${book != null ? book.category : ''}">
+                <select id="category" name="category" required
+                        th:with="curCat=${book != null ? book.category : ''}">
+                    <option value="">Kategori seçin...</option>
+                    <option value="Bilim" th:selected="${curCat == 'Bilim'}">Bilim</option>
+                    <option value="Bilim Kurgu" th:selected="${curCat == 'Bilim Kurgu'}">Bilim Kurgu</option>
+                    <option value="Biyografi" th:selected="${curCat == 'Biyografi'}">Biyografi</option>
+                    <option value="Din &amp; Kültür" th:selected="${curCat == 'Din &amp; Kültür'}">Din &amp; Kültür</option>
+                    <option value="Fantastik" th:selected="${curCat == 'Fantastik'}">Fantastik</option>
+                    <option value="Felsefe" th:selected="${curCat == 'Felsefe'}">Felsefe</option>
+                    <option value="Gastronomi" th:selected="${curCat == 'Gastronomi'}">Gastronomi</option>
+                    <option value="Kişisel Gelişim" th:selected="${curCat == 'Kişisel Gelişim'}">Kişisel Gelişim</option>
+                    <option value="Klasik" th:selected="${curCat == 'Klasik'}">Klasik</option>
+                    <option value="Psikoloji" th:selected="${curCat == 'Psikoloji'}">Psikoloji</option>
+                    <option value="Roman" th:selected="${curCat == 'Roman'}">Roman</option>
+                    <option value="Tarih" th:selected="${curCat == 'Tarih'}">Tarih</option>
+                    <option value="Tasavvuf" th:selected="${curCat == 'Tasavvuf'}">Tasavvuf</option>
+                    <option value="Yazılım" th:selected="${curCat == 'Yazılım'}">Yazılım</option>
+                    <option value="Diğer" th:selected="${curCat == 'Diğer'}">Diğer</option>
+                </select>
             </div>
             <div class="form-group">
                 <label for="totalCopies">Toplam Kopya</label>
