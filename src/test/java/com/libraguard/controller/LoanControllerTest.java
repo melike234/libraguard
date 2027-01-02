@@ -56,6 +56,7 @@ class LoanControllerTest {
         memberRepository.deleteAll();
     }
 
+    // Test: Ödünç verme ve iade alma API akışının stoğu güncelleyip ceza hesapladığını test eder.
     @Test
     void borrowAndReturnFlowUpdatesStockAndCalculatesFine() throws Exception {
         Book book = bookRepository.save(new Book("Clean Code", "Robert Martin", "9780132350884", "Yazilim", 1, 1));
@@ -98,6 +99,7 @@ class LoanControllerTest {
                 .andExpect(jsonPath("$.status", is(400)));
     }
 
+    // Test: Olmayan ödünçte 404, 0 stok veya pasif üyede 400 döndürdüğünü test eder.
     @Test
     void returnsNotFoundForMissingLoanAndBadRequestForZeroStockOrInactiveMember() throws Exception {
         mockMvc.perform(get("/api/loans/{id}", 99999L))

@@ -37,6 +37,7 @@ class FeedbackServiceTest {
         feedbackService = new FeedbackService(feedbackRepository);
     }
 
+    // Test: Şikayet/öneri kaydının alanları temizlenerek OPEN durumunda kaydedildiğini test eder.
     @Test
     void create_savesComplaintWithTrimmedFields() {
         when(feedbackRepository.save(any(Feedback.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -56,6 +57,7 @@ class FeedbackServiceTest {
         assertEquals("1984 tükendi", saved.getSubject());
     }
 
+    // Test: Boş başlık veya açıklamayla bildirim gönderilemediğini test eder.
     @Test
     void create_rejectsBlankSubjectOrMessage() {
         assertThrows(BusinessRuleException.class, () ->
@@ -64,6 +66,7 @@ class FeedbackServiceTest {
                 feedbackService.create(FeedbackType.SUGGESTION, "Genel", "Başlık", "  ", "Ayşe", "ayse@x.com"));
     }
 
+    // Test: Admin yanıtının ve durum güncellemesinin kaydedildiğini test eder.
     @Test
     void respond_updatesStatusAndAdminReply() {
         Feedback existing = new Feedback(
@@ -80,6 +83,7 @@ class FeedbackServiceTest {
         assertNotNull(updated.getUpdatedAt());
     }
 
+    // Test: Olmayan bildirime yanıt verilmeye çalışıldığında hata fırlatıldığını test eder.
     @Test
     void respond_throwsWhenNotFound() {
         when(feedbackRepository.findById(99L)).thenReturn(Optional.empty());
@@ -87,6 +91,7 @@ class FeedbackServiceTest {
                 feedbackService.respond(99L, FeedbackStatus.IN_PROGRESS, "İnceleniyor"));
     }
 
+    // Test: Şikayet/öneri sayıları, çözüm oranı (%) ve en yoğun konunun doğru hesaplandığını test eder.
     @Test
     void buildAnalytics_calculatesCountsResolutionRateAndTopTopic() {
         Feedback f1 = new Feedback(FeedbackType.COMPLAINT, "Stok Yetersizliği", "A", "M", "U1", "u1@x.com");

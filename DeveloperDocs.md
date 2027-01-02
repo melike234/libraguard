@@ -1,6 +1,6 @@
 # LibraGuard - Developer Documentation
 
-LibraGuard is a **Library Management System** built for the Software Verification and Validation (*Yazılım Doğrulama ve Geçerleme*) course to demonstrate an end-to-end **fail-fast dual CI/CD pipeline (GitHub Actions + Jenkins)**, **3-role RBAC**, **17 Thymeleaf dark-mode web screens**, **86 automated tests**, **86 Clean Prompt specs**, and a **4-agent AI test suite** powered by free LLM APIs (Google Gemini / Groq) or local Ollama.
+LibraGuard is a **Library Management System** built for the Software Verification and Validation (*Yazılım Doğrulama ve Geçerleme*) course to demonstrate an end-to-end **fail-fast dual CI/CD pipeline (GitHub Actions + Jenkins)**, **3-role RBAC**, **18 Thymeleaf dark-mode web screens**, **104 automated tests**, **104 concrete Clean Prompt specs**, and a **4-agent AI test suite** powered by free LLM APIs (Google Gemini / Groq) or local Ollama.
 
 Core stack: **Java 17**, **Spring Boot 3.4.3**, **Spring Security (BCrypt)**, **Spring Data JPA**, **H2 (dev/test)** & **PostgreSQL (`prod` profile)**, **Thymeleaf**, **Springdoc OpenAPI / Swagger**, **Spring Boot Actuator**, **JUnit 5 + Mockito + JaCoCo**, **Selenium 4.28.1 (Headless Chrome)**, **Python 3.12 (`requests`)**, and **Docker**.
 
@@ -14,9 +14,11 @@ Core stack: **Java 17**, **Spring Boot 3.4.3**, **Spring Security (BCrypt)**, **
 libraguard/
 ├── .github/
 │   ├── workflows/ci.yml              # GitHub Actions 5-stage fail-fast pipeline
-│   └── prompts/                      # 86 Clean Prompt .prompt.md specs + README.md
+│   └── prompts/                      # 104 concrete Clean Prompt .prompt.md specs + README.md
 ├── ai-agent/                         # 4 Python AI test agents & requirements.txt
 ├── docs/
+│   ├── ER_DIYAGRAMI.md               # 7-table Mermaid ER diagram
+│   ├── GEREKSINIMLER.md              # Business rules & 3-role RBAC matrix
 │   └── jenkins-ngrok.md              # Jenkins recovery & ngrok webhook setup guide
 ├── src/
 │   ├── main/java/com/libraguard/
@@ -24,16 +26,18 @@ libraguard/
 │   │   ├── controller/               # REST APIs + WebController + ExtendedWebController
 │   │   ├── dto/                      # Java record request/response DTOs
 │   │   ├── exception/                # GlobalExceptionHandler & typed exceptions
-│   │   ├── model/                    # Book, Member, Loan, Reservation, Feedback, AppUser, Role
-│   │   ├── repository/               # Spring Data JPA repositories (6 repositories)
-│   │   └── service/                  # Business rules, LibraryPolicy, Reservation, Feedback, AdminAnalytics
+│   │   ├── model/                    # Book, Member, Loan, Reservation, Feedback, AuditLog, AppUser, Role
+│   │   ├── repository/               # Spring Data JPA repositories (7 repositories)
+│   │   └── service/                  # Business rules, LibraryPolicy, Reservation, Feedback, AdminAnalytics, AuditLog
 │   ├── main/resources/
 │   │   ├── static/css/style.css      # Dark-mode responsive UI stylesheet + collapsible sidebar
-│   │   ├── templates/                # 17 Thymeleaf screens + fragments/layout.html
+│   │   ├── templates/                # 18 Thymeleaf screens + fragments/layout.html
 │   │   ├── application.properties    # Default H2 + Actuator + demo seed toggle
 │   │   └── application-prod.properties # PostgreSQL production profile
-│   └── test/java/com/libraguard/     # 18 test classes (unit, integration, web, e2e, ai)
+│   └── test/java/com/libraguard/     # 22 test classes (unit, controller, integration, e2e, ai)
+├── .env.example                      # Sample PostgreSQL & free LLM environment variables
 ├── DeveloperDocs.md                  # This authoritative engineering reference
+├── docker-compose.yml                # One-command LibraGuard + PostgreSQL 16 stack
 ├── Dockerfile                        # Multi-stage Maven build -> Temurin 17 JRE runtime
 ├── Jenkinsfile                       # Declarative 6-stage fail-fast Jenkins pipeline
 ├── pom.xml                           # Maven dependencies, Surefire e2e filter, JaCoCo >=60%

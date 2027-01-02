@@ -31,6 +31,7 @@ class MemberServiceTest {
     @InjectMocks
     private MemberService memberService;
 
+    // Test: Üye e-postasının küçük harfe çevrilip durumunun varsayılan aktif yapıldığını test eder.
     @Test
     void createMember_normalizesEmailAndDefaultsActiveToTrue() {
         MemberRequest req = new MemberRequest("  Selin Kaya  ", "  Selin.Kaya@Example.COM ", null);
@@ -50,6 +51,7 @@ class MemberServiceTest {
         assertThat(res.active()).isTrue();
     }
 
+    // Test: Yeni üye pasif işaretlenerek oluşturulursa pasif kaydedildiğini test eder.
     @Test
     void createMember_respectsExplicitInactiveFlag() {
         MemberRequest req = new MemberRequest("Burak Demir", "burak@example.com", false);
@@ -62,6 +64,7 @@ class MemberServiceTest {
         assertThat(res.active()).isFalse();
     }
 
+    // Test: Aynı e-posta ile ikinci üyenin kaydedilemediğini test eder.
     @Test
     void createMember_rejectsDuplicateEmail() {
         MemberRequest req = new MemberRequest("Ali Yilmaz", "ali@example.com", true);
@@ -71,6 +74,7 @@ class MemberServiceTest {
                 .isInstanceOf(DuplicateResourceException.class);
     }
 
+    // Test: Olmayan üye ID'si sorulduğunda hata fırlatıldığını test eder.
     @Test
     void getMemberById_throwsWhenNotFound() {
         when(memberRepository.findById(404L)).thenReturn(Optional.empty());
@@ -79,6 +83,7 @@ class MemberServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
+    // Test: Üye bilgileri güncellenirken durum boşsa mevcut durumun korunduğunu test eder.
     @Test
     void updateMember_updatesFieldsAndPreservesStatusWhenActiveIsNull() {
         Member existing = new Member("Eski Ad", "eski@example.com", false);
@@ -96,6 +101,7 @@ class MemberServiceTest {
         assertThat(res.active()).isFalse();
     }
 
+    // Test: Başka üyede kullanılan e-postanın güncellemede reddedildiğini test eder.
     @Test
     void updateMember_rejectsEmailUsedByAnotherMember() {
         Member existing = new Member("Elif Aydin", "elif@example.com", true);
@@ -109,6 +115,7 @@ class MemberServiceTest {
                 .isInstanceOf(DuplicateResourceException.class);
     }
 
+    // Test: Üyenin aktif/pasif durumunun değiştirilebildiğini test eder.
     @Test
     void updateMemberStatus_togglesActiveState() {
         Member existing = new Member("Mert Can", "mert@example.com", true);
@@ -124,6 +131,7 @@ class MemberServiceTest {
         assertThat(reactivated.active()).isTrue();
     }
 
+    // Test: Mevcut üye kaydının silinebildiğini test eder.
     @Test
     void deleteMember_deletesExistingRecord() {
         Member existing = new Member("Deniz Acar", "deniz@example.com", true);

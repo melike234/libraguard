@@ -29,6 +29,7 @@ class AiPerformanceAgentTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    // Test: Ardışık 15 kitap listeleme isteğinin yanıt süresi sınırı (SLA) içinde kaldığını test eder.
     @Test
     @WithMockUser(roles = "ADMIN")
     void burstBookListRequestsStayWithinLatencySla() throws Exception {
@@ -40,6 +41,7 @@ class AiPerformanceAgentTest {
         assertTrue(elapsedMs < 5000, "15 ardışık GET /api/books isteği 5 saniyenin altında olmalı, gerçekleşen: " + elapsedMs + "ms");
     }
 
+    // Test: Aynı ISBN tekrar gönderildiğinde sunucunun 500 yerine 409 Conflict döndürdüğünü test eder.
     @Test
     @WithMockUser(roles = "ADMIN")
     void duplicateIsbnReturns409ConflictInsteadOf500() throws Exception {

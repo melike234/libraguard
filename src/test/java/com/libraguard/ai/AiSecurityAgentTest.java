@@ -44,18 +44,21 @@ class AiSecurityAgentTest {
         }
     }
 
+    // Test: Giriş yapılmadan /api/books isteğinin 401 Unauthorized ile reddedildiğini test eder.
     @Test
     void unauthenticatedApiRequestIsRejectedWith401() throws Exception {
         mockMvc.perform(get("/api/books"))
                 .andExpect(status().isUnauthorized());
     }
 
+    // Test: MEMBER rolünün /api/admin/users uç noktasına erişiminin 403 ile engellendiğini test eder.
     @Test
     void memberCannotEscalateToAdminUsersEndpoint() throws Exception {
         mockMvc.perform(get("/api/admin/users").with(httpBasic("sec_member", "libraguard")))
                 .andExpect(status().isForbidden());
     }
 
+    // Test: SQL Injection aramasının hata vermediğini ve yanıtta şifre hash'inin sızmadığını test eder.
     @Test
     void sqlInjectionQueryDoesNotCauseServerErrorAndPasswordHashNeverLeaks() throws Exception {
         mockMvc.perform(get("/api/books")

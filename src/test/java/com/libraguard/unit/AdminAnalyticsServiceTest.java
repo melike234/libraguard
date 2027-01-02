@@ -40,6 +40,7 @@ class AdminAnalyticsServiceTest {
         analyticsService = new AdminAnalyticsService(bookService, loanService, reservationService);
     }
 
+    // Test: Tükenen kitapların sıra talebine göre sıralı stok uyarısı ürettiğini test eder.
     @Test
     void getStockAlerts_returnsDepletedBooksSortedByWaitingDemand() {
         BookResponse depleted = new BookResponse(1L, "1984", "Orwell", "9780451524935", "Roman", 1, 0, null, null);
@@ -61,6 +62,7 @@ class AdminAnalyticsServiceTest {
         assertEquals(3, alerts.get(0).recommendedAdd());
     }
 
+    // Test: Kategori dağılımının doğru gruplanıp büyükten küçüğe sıralandığını test eder.
     @Test
     void getCategoryDistribution_groupsAndSortsDescending() {
         when(bookService.listBooks(null, null)).thenReturn(List.of(

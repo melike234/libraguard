@@ -42,6 +42,7 @@ class MemberControllerTest {
         memberRepository.deleteAll();
     }
 
+    // Test: Üye ekleme, listeleme, aktif/pasif yapma, güncelleme ve silme akışını test eder.
     @Test
     void createListToggleStatusUpdateAndDeleteMember() throws Exception {
         MemberRequest first = new MemberRequest("Ece Yildiz", "ECE.Yildiz@example.com", null);
@@ -90,6 +91,7 @@ class MemberControllerTest {
                 .andExpect(jsonPath("$.status", is(404)));
     }
 
+    // Test: Tekrarlı e-postada 409 Conflict, geçersiz veride 400 Bad Request döndüğünü test eder.
     @Test
     void returnsConflictOnDuplicateEmailAndBadRequestOnInvalidPayload() throws Exception {
         MemberRequest valid = new MemberRequest("Kaan Oz", "kaan@example.com", true);

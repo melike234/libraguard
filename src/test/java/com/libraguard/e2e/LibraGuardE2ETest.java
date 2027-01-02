@@ -119,6 +119,7 @@ class LibraGuardE2ETest {
         }
     }
 
+    // Test: Tarayıcıda yanlış girişte hata uyarısı çıktığını ve doğru admin girişinin açıldığını test eder.
     @Test
     void loginRejectsInvalidCredentialsAndAcceptsValidAdminLogin() {
         driver.get(baseUrl() + "/login");
@@ -133,6 +134,7 @@ class LibraGuardE2ETest {
         assertThat(driver.getPageSource()).contains("Ana Sayfa");
     }
 
+    // Test: Tarayıcıda yeni üye kaydı yapıp MEMBER rolüyle giriş yapılabildiğini test eder.
     @Test
     void userCanRegisterAndSignInAsMember() {
         String uniq = String.valueOf(System.currentTimeMillis()).substring(7);
@@ -148,6 +150,7 @@ class LibraGuardE2ETest {
         assertThat(driver.getPageSource()).contains("MEMBER");
     }
 
+    // Test: Tarayıcıda MEMBER'ın kendi sayfalarını açıp yönetim sayfalarında 403 gördüğünü test eder.
     @Test
     void memberRoleCanViewBooksAndMyLoansButGets403OnAdminAndMembers() {
         loginAs("member", "libraguard");
@@ -165,6 +168,7 @@ class LibraGuardE2ETest {
         assertThat(driver.getPageSource()).contains("403");
     }
 
+    // Test: Tarayıcıda LIBRARIAN'ın operasyon ekranlarını açıp admin raporunda 403 gördüğünü test eder.
     @Test
     void librarianCanOpenOperationsButGets403OnAdminPages() {
         loginAs("librarian", "libraguard");
@@ -182,6 +186,7 @@ class LibraGuardE2ETest {
         assertThat(driver.getPageSource()).contains("403");
     }
 
+    // Test: Tarayıcıda ADMIN'in kullanıcılar, raporlar ve profil sayfalarını açabildiğini test eder.
     @Test
     void adminCanViewUsersAndReportsAndProfilePages() {
         loginAs("admin", "libraguard");
@@ -196,6 +201,7 @@ class LibraGuardE2ETest {
         assertThat(driver.getPageSource()).contains("Şifre Değiştir");
     }
 
+    // Test: Tarayıcıda kitap ekle → üye ekle → ödünç ver → tek tıkla iade al akışını test eder.
     @Test
     void userCanAddBookMemberBorrowAndReturnThroughBrowser() {
         String uniq = String.valueOf(System.currentTimeMillis()).substring(7);
@@ -250,6 +256,7 @@ class LibraGuardE2ETest {
         assertThat(driver.getPageSource()).contains("İade Edildi");
     }
 
+    // Test: Tarayıcıda Çıkış Yap butonunun /login?logout ekranına döndürdüğünü test eder.
     @Test
     void logoutRedirectsToLoginPage() {
         loginAs("admin", "libraguard");
@@ -258,6 +265,7 @@ class LibraGuardE2ETest {
         assertThat(driver.getPageSource()).contains("Çıkış yapıldı");
     }
 
+    // Test: Tarayıcıda üyenin şikayet gönderip ADMIN'in yanıtlayabildiğini test eder.
     @Test
     void memberFeedbackCanBeSubmittedAndAnsweredByAdminInBrowser() {
         String uniq = String.valueOf(System.currentTimeMillis()).substring(7);
@@ -291,6 +299,7 @@ class LibraGuardE2ETest {
         assertThat(driver.getPageSource()).contains("Admin E2E yaniti " + uniq);
     }
 
+    // Test: Sol menü daraltma, Geri butonu ve Kart/Liste görünüm geçiş butonlarını test eder.
     @Test
     void sidebarCollapseBackButtonAndBooksViewToggleWorkActively() {
         if (bookRepository.count() == 0) {

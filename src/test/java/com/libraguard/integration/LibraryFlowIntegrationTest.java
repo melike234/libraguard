@@ -79,6 +79,7 @@ class LibraryFlowIntegrationTest {
         return objectMapper.readTree(body).get("id").asLong();
     }
 
+    // Test: Gerçek DB'de 3 aktif kitap limitini ve ödünçteki kitabın silinemeyeceğini test eder.
     @Test
     void enforcesThreeActiveLoanLimitAndBlocksDeleteWhileBorrowed() throws Exception {
         Long memberId = createMember("Limit Uye", "limit@libraguard.test");
@@ -108,6 +109,7 @@ class LibraryFlowIntegrationTest {
                 .andExpect(jsonPath("$.status", is(400)));
     }
 
+    // Test: Gerçek DB'de gecikmiş üyenin yeni kitap alamadığını ve cezanın 150 TL'yi aşmadığını test eder.
     @Test
     void blocksBorrowWhenMemberHasOverdueBookAndCapsFineAt150Tl() throws Exception {
         Long memberId = createMember("Gecikmis Uye", "overdue@libraguard.test");
@@ -142,6 +144,7 @@ class LibraryFlowIntegrationTest {
                 .andExpect(jsonPath("$.fineAmount", is(150)));
     }
 
+    // Test: /actuator/health uç noktasının UP döndürdüğünü test eder.
     @Test
     void actuatorHealthReportsUp() throws Exception {
         mockMvc.perform(get("/actuator/health"))

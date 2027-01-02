@@ -40,6 +40,7 @@ class BookControllerTest {
         bookRepository.deleteAll();
     }
 
+    // Test: Kitap oluşturma, listeleme, filtreleme, güncelleme ve silme (CRUD) akışını test eder.
     @Test
     void createListFilterUpdateAndDeleteBook() throws Exception {
         BookRequest first = new BookRequest(
@@ -93,6 +94,7 @@ class BookControllerTest {
                 .andExpect(jsonPath("$.status", is(404)));
     }
 
+    // Test: Tekrarlı ISBN'de 409 Conflict, geçersiz veride 400 Bad Request döndüğünü test eder.
     @Test
     void returnsConflictOnDuplicateIsbnAndBadRequestOnInvalidPayload() throws Exception {
         BookRequest valid = new BookRequest("Ag Guvenligi", "Emre Celik", "1234567890", "Guvenlik", 2, 2);
@@ -117,6 +119,7 @@ class BookControllerTest {
                 .andExpect(jsonPath("$.status", is(400)));
     }
 
+    // Test: Swagger/OpenAPI JSON dokümantasyon ucunun (/v3/api-docs) erişilebilir olduğunu test eder.
     @Test
     void openApiDocsEndpointIsAccessible() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))

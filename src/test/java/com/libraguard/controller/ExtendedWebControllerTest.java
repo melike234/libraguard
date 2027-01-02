@@ -96,6 +96,7 @@ class ExtendedWebControllerTest {
         userRepository.deleteAll();
     }
 
+    // Test: Kayıt sayfasının herkese açık olduğunu ve yeni üye hesabı oluşturduğunu test eder.
     @Test
     void registerPageIsPublicAndCreatesNewMember() throws Exception {
         mockMvc.perform(get("/register"))
@@ -111,6 +112,7 @@ class ExtendedWebControllerTest {
                 .andExpect(redirectedUrl("/login"));
     }
 
+    // Test: ADMIN'in kitap detay, yeni kitap ve düzenleme formlarını açabildiğini test eder.
     @Test
     @WithMockUser(username = "admin_w", roles = "ADMIN")
     void adminCanViewBookDetailNewAndEditForms() throws Exception {
@@ -127,6 +129,7 @@ class ExtendedWebControllerTest {
                 .andExpect(content().string(containsString("Kitap Düzenle")));
     }
 
+    // Test: ADMIN'in üye detayı ve gecikmiş kitaplar sayfalarını açabildiğini test eder.
     @Test
     @WithMockUser(username = "admin_w", roles = "ADMIN")
     void adminCanViewMemberDetailAndOverdueLoans() throws Exception {
@@ -139,6 +142,7 @@ class ExtendedWebControllerTest {
                 .andExpect(content().string(containsString("Gecikmiş Kitaplar")));
     }
 
+    // Test: ADMIN'in kullanıcılar, raporlar ekranlarını açıp rol değiştirebildiğini test eder.
     @Test
     @WithMockUser(username = "admin_w", roles = "ADMIN")
     void adminCanViewUsersAndReportsAndChangeRole() throws Exception {
@@ -156,6 +160,7 @@ class ExtendedWebControllerTest {
                 .andExpect(redirectedUrl("/admin/users"));
     }
 
+    // Test: LIBRARIAN'ın admin web sayfalarına girmeye çalışınca 403 aldığını test eder.
     @Test
     @WithMockUser(username = "lib_w", roles = "LIBRARIAN")
     void librarianGetsForbiddenOnAdminWebPages() throws Exception {
@@ -166,6 +171,7 @@ class ExtendedWebControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    // Test: MEMBER'ın kendi ödünçleri, profili ve 403 sayfasını görüntüleyebildiğini test eder.
     @Test
     @WithMockUser(username = "mem_w", roles = "MEMBER")
     void memberCanViewOwnLoansAndProfileAndAccessDeniedPage() throws Exception {
@@ -182,6 +188,7 @@ class ExtendedWebControllerTest {
                 .andExpect(content().string(containsString("403")));
     }
 
+    // Test: Üyenin profil ekranından kendi şifresini değiştirebildiğini test eder.
     @Test
     @WithMockUser(username = "mem_w", roles = "MEMBER")
     void memberCanChangeOwnPassword() throws Exception {
@@ -192,6 +199,7 @@ class ExtendedWebControllerTest {
                 .andExpect(redirectedUrl("/profile"));
     }
 
+    // Test: Üyenin Şikayet & Öneri formunu gönderip listeleyebildiğini test eder.
     @Test
     @WithMockUser(username = "mem_w", roles = "MEMBER")
     void memberCanSubmitAndViewFeedback() throws Exception {
@@ -208,6 +216,7 @@ class ExtendedWebControllerTest {
                 .andExpect(redirectedUrl("/feedback"));
     }
 
+    // Test: ADMIN'in şikayet/öneriye yanıt verip pasif üyeyi aktif edebildiğini test eder.
     @Test
     @WithMockUser(username = "admin_w", roles = "ADMIN")
     void adminCanViewAndRespondToFeedbackAndActivatePassiveMember() throws Exception {
@@ -239,6 +248,7 @@ class ExtendedWebControllerTest {
                 .andExpect(redirectedUrl("/admin/feedback?tab=all"));
     }
 
+    // Test: ADMIN'in stok artırabildiğini ama kendi ADMIN yetkisini düşüremediğini test eder.
     @Test
     @WithMockUser(username = "admin_w", roles = "ADMIN")
     void adminCanRestockBookAndCannotDemoteOwnRole() throws Exception {
@@ -254,6 +264,7 @@ class ExtendedWebControllerTest {
                 .andExpect(redirectedUrl("/admin/users"));
     }
 
+    // Test: Üyenin aktiflik talebi gönderebildiğini, tükenen kitabı rezerve edip iptal edebildiğini test eder.
     @Test
     @WithMockUser(username = "mem_w", roles = "MEMBER")
     void memberCanRequestActivationAndReserveAndCancelDepletedBook() throws Exception {
@@ -274,6 +285,7 @@ class ExtendedWebControllerTest {
                 .andExpect(redirectedUrl("/my-loans"));
     }
 
+    // Test: Üyenin katalogdan kendi kendine ödünç alma işleminin çalıştığını test eder.
     @Test
     @WithMockUser(username = "mem_w", roles = "MEMBER")
     void memberSelfBorrowRedirectsToBooks() throws Exception {
@@ -284,6 +296,7 @@ class ExtendedWebControllerTest {
                 .andExpect(redirectedUrl("/books"));
     }
 
+    // Test: ADMIN'in İşlem Geçmişi (Audit Log) ekranını görüntüleyebildiğini test eder.
     @Test
     @WithMockUser(username = "admin_w", roles = "ADMIN")
     void adminCanViewAuditLogsPage() throws Exception {

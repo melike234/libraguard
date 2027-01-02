@@ -75,7 +75,7 @@ AI Güvenlik Ajanı (401/403, SQLi, veri sızıntısı) testleri
 
 ## ExtendedWebControllerTest (13)
 
-15 ekranlık genişletilmiş Thymeleaf web arayüzü testleri
+18 ekranlık genişletilmiş Thymeleaf web arayüzü testleri
 
 | Prompt | Doğruladığı davranış |
 |---|---|

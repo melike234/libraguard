@@ -67,6 +67,7 @@ class AuthAndRbacControllerTest {
         userRepository.deleteAll();
     }
 
+    // Test: Kimliksiz API isteklerinin JSON formatında 401 döndürdüğünü test eder.
     @Test
     void unauthenticatedApiRequestsReturn401Json() throws Exception {
         mockMvc.perform(get("/api/books"))
@@ -82,6 +83,7 @@ class AuthAndRbacControllerTest {
                 .andExpect(jsonPath("$.status", is(401)));
     }
 
+    // Test: Yeni kaydın MEMBER açtığını, şifreyi gizlediğini ve tekrarı reddettiğini test eder.
     @Test
     void registerCreatesMemberWithoutLeakingPasswordAndRejectsDuplicate() throws Exception {
         AuthRegisterRequest req = new AuthRegisterRequest("new_user", "New User", "new@test.local", "pass1234");
@@ -101,6 +103,7 @@ class AuthAndRbacControllerTest {
                 .andExpect(jsonPath("$.status", is(409)));
     }
 
+    // Test: Yanlış şifrenin 401, doğru bilgilerin 200 döndürdüğünü test eder.
     @Test
     void loginRejectsWrongPasswordWith401AndAcceptsValidCredentials() throws Exception {
         mockMvc.perform(post("/api/auth/login")
@@ -117,6 +120,7 @@ class AuthAndRbacControllerTest {
                 .andExpect(jsonPath("$.role", is("MEMBER")));
     }
 
+    // Test: MEMBER'ın kitap okuyabildiğini ama yazma, üye, ödünç ve admin uçlarında 403 aldığını test eder.
     @Test
     void memberCanReadBooksButGets403OnWriteMembersLoansAndAdmin() throws Exception {
         mockMvc.perform(get("/api/books").with(httpBasic("mem_t", "secret123")))
@@ -140,6 +144,7 @@ class AuthAndRbacControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    // Test: LIBRARIAN'ın kütüphane işlemlerini yapıp admin uçlarında 403 aldığını test eder.
     @Test
     void librarianCanManageBooksMembersAndLoansButGets403OnAdminEndpoints() throws Exception {
         BookRequest book = new BookRequest("Lib Book", "Author", "9781234567891", "Cat", 2, 2);
@@ -159,6 +164,7 @@ class AuthAndRbacControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    // Test: ADMIN'in kullanıcıları listeleyip bir kullanıcının rolünü değiştirebildiğini test eder.
     @Test
     void adminCanListUsersAndChangeRoleToLibrarian() throws Exception {
         mockMvc.perform(get("/api/admin/users").with(httpBasic("admin_t", "secret123")))

@@ -22,6 +22,7 @@ class WebControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    // Test: Girişsiz kullanıcının korumalı web sayfalarından /login'e yönlendirildiğini test eder.
     @Test
     void unauthenticatedRequestsRedirectToLogin() throws Exception {
         mockMvc.perform(get("/"))
@@ -33,6 +34,7 @@ class WebControllerTest {
                 .andExpect(redirectedUrlPattern("**/login"));
     }
 
+    // Test: Hatalı girişte hata mesajıyla tekrar /login sayfasına dönüldüğünü test eder.
     @Test
     void invalidLoginRedirectsBackToLoginWithError() throws Exception {
         mockMvc.perform(formLogin("/login").user("wrong").password("wrong"))
@@ -40,6 +42,7 @@ class WebControllerTest {
                 .andExpect(redirectedUrl("/login?error"));
     }
 
+    // Test: Giriş yapmış ADMIN'in tüm ana web sayfalarını hatasız açabildiğini test eder.
     @Test
     @WithMockUser(username = "admin", roles = "ADMIN")
     void authenticatedAdminCanRenderMainPages() throws Exception {
@@ -64,6 +67,7 @@ class WebControllerTest {
                 .andExpect(content().string(containsString("Kitap Ödünç Ver")));
     }
 
+    // Test: MEMBER'ın /members ve /loans sayfalarında 403 aldığını test eder.
     @Test
     @WithMockUser(username = "member", roles = "MEMBER")
     void memberGetsForbiddenOnMembersAndLoansWebPages() throws Exception {

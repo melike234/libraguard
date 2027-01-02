@@ -55,6 +55,7 @@ class ReservationServiceTest {
         return m;
     }
 
+    // Test: Stok 0 olan kitap için bekleyen (WAITING) rezervasyon oluşturulduğunu test eder.
     @Test
     void reserveBook_createsWaitingReservationWhenOutOfStock() {
         when(bookService.findEntityOrThrow(1L)).thenReturn(book(0));
@@ -72,6 +73,7 @@ class ReservationServiceTest {
         assertThat(res.status()).isEqualTo(ReservationStatus.WAITING);
     }
 
+    // Test: Rafta kopyası olan kitapta rezervasyon yerine ödünç alınması gerektiğini test eder.
     @Test
     void reserveBook_rejectsWhenBookHasAvailableCopies() {
         when(bookService.findEntityOrThrow(1L)).thenReturn(book(1));
@@ -82,6 +84,7 @@ class ReservationServiceTest {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    // Test: Zaten üyenin elindeki kitap için rezervasyon yapılamadığını test eder.
     @Test
     void reserveBook_rejectsWhenAlreadyBorrowedBySameMember() {
         when(bookService.findEntityOrThrow(1L)).thenReturn(book(0));
@@ -92,6 +95,7 @@ class ReservationServiceTest {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    // Test: Aynı kitap için çift rezervasyon yapılamadığını test eder.
     @Test
     void reserveBook_rejectsDuplicateWaitingReservation() {
         when(bookService.findEntityOrThrow(1L)).thenReturn(book(0));
@@ -103,6 +107,7 @@ class ReservationServiceTest {
                 .isInstanceOf(DuplicateResourceException.class);
     }
 
+    // Test: Bir üyenin başka üyenin rezervasyonunu iptal edemediğini test eder.
     @Test
     void cancelReservation_blocksCancellingAnotherMembersReservation() {
         Reservation existing = new Reservation(book(0), member(true));

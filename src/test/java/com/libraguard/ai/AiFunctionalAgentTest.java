@@ -34,6 +34,7 @@ class AiFunctionalAgentTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    // Test: Swagger/OpenAPI şemasının temel uç noktaları (/api/books, members, loans) sunduğunu test eder.
     @Test
     @WithMockUser(roles = "ADMIN")
     void openApiDocsExposeCoreEndpoints() throws Exception {
@@ -44,6 +45,7 @@ class AiFunctionalAgentTest {
                 .andExpect(content().string(containsString("/api/loans")));
     }
 
+    // Test: Geçersiz ISBN ve 0 kopya gibi sınır/negatif kitap verilerinin 400 döndürdüğünü test eder.
     @Test
     @WithMockUser(roles = "ADMIN")
     void negativeAndBoundaryBookInputsReturn400() throws Exception {
@@ -60,6 +62,7 @@ class AiFunctionalAgentTest {
                 .andExpect(status().isBadRequest());
     }
 
+    // Test: Olmayan kayıtların 404, geçersiz üye e-postasının 400 döndürdüğünü test eder.
     @Test
     @WithMockUser(roles = "ADMIN")
     void nonExistentEntitiesAndInvalidMemberEmailReturnExpectedErrors() throws Exception {

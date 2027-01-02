@@ -36,6 +36,7 @@ class AuthServiceTest {
     @InjectMocks
     private AuthService authService;
 
+    // Test: Kayıt olan kullanıcıya MEMBER rolü verilip şifresinin BCrypt ile hash'lendiğini test eder.
     @Test
     void register_createsMemberRoleWithEncodedPassword() {
         AuthRegisterRequest req = new AuthRegisterRequest("  YeniUye  ", " Yeni Üye ", "YENI@ornek.com", "gizli123");
@@ -56,6 +57,7 @@ class AuthServiceTest {
         assertThat(res.role()).isEqualTo(Role.MEMBER);
     }
 
+    // Test: Aynı kullanıcı adıyla ikinci kez kayıt olunamadığını test eder.
     @Test
     void register_rejectsDuplicateUsername() {
         AuthRegisterRequest req = new AuthRegisterRequest("admin", "Admin", "a@b.com", "123456");
@@ -65,6 +67,7 @@ class AuthServiceTest {
                 .isInstanceOf(DuplicateResourceException.class);
     }
 
+    // Test: Aynı e-posta adresiyle ikinci kez kayıt olunamadığını test eder.
     @Test
     void register_rejectsDuplicateEmail() {
         AuthRegisterRequest req = new AuthRegisterRequest("ali", "Ali", "ali@b.com", "123456");
@@ -75,6 +78,7 @@ class AuthServiceTest {
                 .isInstanceOf(DuplicateResourceException.class);
     }
 
+    // Test: Admin tarafından kullanıcının rolünün güncellendiğini test eder.
     @Test
     void changeRole_updatesUserRole() {
         AppUser user = new AppUser("ali", "Ali", "ali@b.com", "hash", Role.MEMBER);
@@ -87,6 +91,7 @@ class AuthServiceTest {
         assertThat(res.role()).isEqualTo(Role.LIBRARIAN);
     }
 
+    // Test: Olmayan kullanıcının rolü değiştirilirse hata fırlatıldığını test eder.
     @Test
     void changeRole_throwsWhenUserMissing() {
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
@@ -95,6 +100,7 @@ class AuthServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
+    // Test: Mevcut şifre yanlışsa şifre değişikliğinin reddedildiğini test eder.
     @Test
     void changePassword_rejectsWrongCurrentPassword() {
         AppUser user = new AppUser("ali", "Ali", "ali@b.com", "hash", Role.MEMBER);

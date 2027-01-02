@@ -30,6 +30,7 @@ class AuditLogServiceTest {
         auditLogService = new AuditLogService(auditLogRepository);
     }
 
+    // Test: Audit Log kaydının boşlukları temizlenerek veritabanına yazıldığını test eder.
     @Test
     void record_savesSanitizedAuditLog() {
         when(auditLogRepository.save(any(AuditLog.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -42,6 +43,7 @@ class AuditLogServiceTest {
         assertEquals("+3 kopya", saved.getDetails());
     }
 
+    // Test: Audit Log listesinin filtre varsa filtreli, yoksa son 100 kaydı getirdiğini test eder.
     @Test
     void listRecent_usesFilterWhenProvidedOrTop100Otherwise() {
         when(auditLogRepository.findTop100ByOrderByCreatedAtDesc()).thenReturn(List.of());

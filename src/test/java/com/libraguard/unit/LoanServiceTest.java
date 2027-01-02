@@ -58,6 +58,7 @@ class LoanServiceTest {
         return member;
     }
 
+    // Test: Ödünç verildiğinde stoğun 1 azaldığını ve teslim tarihinin +14 gün olduğunu test eder.
     @Test
     void borrowBook_decrementsStockAndSetsFourteenDayDueDate() {
         Book book = sampleBook(2);
@@ -85,6 +86,7 @@ class LoanServiceTest {
         verify(bookRepository).save(book);
     }
 
+    // Test: Pasif durumdaki üyenin kitap ödünç alamadığını test eder.
     @Test
     void borrowBook_rejectsInactiveMember() {
         when(bookService.findEntityOrThrow(1L)).thenReturn(sampleBook(2));
@@ -94,6 +96,7 @@ class LoanServiceTest {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    // Test: Gecikmiş kitabı bulunan üyenin yeni kitap alamadığını test eder.
     @Test
     void borrowBook_rejectsMemberWithOverdueLoan() {
         LocalDate borrowDate = LocalDate.of(2026, 3, 1);
@@ -106,6 +109,7 @@ class LoanServiceTest {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    // Test: Halihazırda 3 aktif kitabı olan üyenin 4. kitabı alamadığını test eder.
     @Test
     void borrowBook_rejectsWhenMemberAlreadyHasThreeActiveLoans() {
         LocalDate borrowDate = LocalDate.of(2026, 3, 1);
@@ -120,6 +124,7 @@ class LoanServiceTest {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    // Test: Üyenin zaten elinde bulunan aynı kitabı ikinci kez alamadığını test eder.
     @Test
     void borrowBook_rejectsSameBookAlreadyActiveForMember() {
         LocalDate borrowDate = LocalDate.of(2026, 3, 1);
@@ -134,6 +139,7 @@ class LoanServiceTest {
                 .hasMessageContaining("zaten ödünç aldınız");
     }
 
+    // Test: Stok 0 iken ödünç verilmesinin engellendiğini test eder.
     @Test
     void borrowBook_rejectsWhenStockIsZero() {
         LocalDate borrowDate = LocalDate.of(2026, 3, 1);
@@ -147,6 +153,7 @@ class LoanServiceTest {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    // Test: İade alındığında stoğun 1 arttığını ve gecikme cezasının hesaplandığını test eder.
     @Test
     void returnBook_restoresStockAndCalculatesLateFine() {
         Book book = sampleBook(1);
@@ -165,6 +172,7 @@ class LoanServiceTest {
         verify(bookRepository).save(book);
     }
 
+    // Test: İade edilmiş bir kaydın tekrar iade edilemediğini test eder.
     @Test
     void returnBook_rejectsAlreadyReturnedLoan() {
         Loan loan = new Loan(sampleBook(2), sampleMember(true), LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 15));
@@ -177,6 +185,7 @@ class LoanServiceTest {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    // Test: Olmayan ödünç ID'si sorulduğunda hata fırlatıldığını test eder.
     @Test
     void getLoanById_throwsWhenNotFound() {
         when(loanRepository.findById(999L)).thenReturn(Optional.empty());
