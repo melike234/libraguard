@@ -28,7 +28,14 @@
             <tr><th>Kullanıcı Adı</th><td th:text="${user.username}">admin</td></tr>
             <tr><th>Ad Soyad</th><td th:text="${user.fullName}">Admin</td></tr>
             <tr><th>E-posta</th><td th:text="${user.email}">admin@libraguard.local</td></tr>
-            <tr><th>Rol</th><td><span class="badge badge-neutral" th:text="${user.role}">ADMIN</span></td></tr>
+            <tr>
+                <th>Rol</th>
+                <td>
+                    <span th:if="${user.role.name() == 'ADMIN'}" class="badge badge-danger">Yönetici (ADMIN)</span>
+                    <span th:if="${user.role.name() == 'LIBRARIAN'}" class="badge badge-info">Kütüphaneci (LIBRARIAN)</span>
+                    <span th:if="${user.role.name() == 'MEMBER'}" class="badge badge-success">Üye (MEMBER)</span>
+                </td>
+            </tr>
             <tr th:if="${currentRole == 'MEMBER'}">
                 <th>Üyelik Durumu</th>
                 <td>

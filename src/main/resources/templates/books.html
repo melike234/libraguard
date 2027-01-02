@@ -148,7 +148,8 @@
                         </th:block>
                         <th:block th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}">
                             <a th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-secondary btn-sm">Düzenle</a>
-                            <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline;">
+                            <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline;"
+                                  onsubmit="return confirm('Bu kitabı silmek istediğinize emin misiniz?');">
                                 <button type="submit" class="btn btn-danger btn-sm">Sil</button>
                             </form>
                         </th:block>
@@ -206,7 +207,8 @@
                         <a th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
                            th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-secondary btn-sm">Düzenle</a>
                         <form th:if="${currentRole == 'ADMIN' or currentRole == 'LIBRARIAN'}"
-                              th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline;">
+                              th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline;"
+                              onsubmit="return confirm('Bu kitabı silmek istediğinize emin misiniz?');">
                             <button type="submit" class="btn btn-danger btn-sm">Sil</button>
                         </form>
                     </td>
